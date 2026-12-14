@@ -154,8 +154,8 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px;margin:0 0 10px
 .blind{background:rgba(12,15,20,.94)}
 .blind .big{font-size:72px;font-weight:900;font-variant-numeric:tabular-nums}
 .blind p{color:var(--mute);max-width:300px;line-height:1.5;margin:0}
-.banner-evader{position:absolute;top:calc(var(--safe-t) + 150px);left:50%;transform:translateX(-50%);z-index:550;background:var(--green);color:#06281a;font-weight:800;border-radius:99px;padding:8px 16px;font-size:14px;white-space:nowrap;box-shadow:0 8px 20px -8px rgba(0,0,0,.5)}
-.caughtbar{position:absolute;top:calc(var(--safe-t) + 150px);left:12px;right:12px;z-index:550;background:rgba(12,15,20,.92);border:1px solid var(--red);border-radius:14px;padding:10px 14px;text-align:center;font-weight:700}
+.banner-evader{position:absolute;top:calc(var(--safe-t) + 170px);left:50%;transform:translateX(-50%);z-index:550;background:var(--green);color:#06281a;font-weight:800;border-radius:99px;padding:8px 16px;font-size:14px;white-space:nowrap;box-shadow:0 8px 20px -8px rgba(0,0,0,.5)}
+.caughtbar{position:absolute;top:calc(var(--safe-t) + 170px);left:12px;right:12px;z-index:550;background:rgba(12,15,20,.92);border:1px solid var(--red);border-radius:14px;padding:10px 14px;text-align:center;font-weight:700}
 .sheet{position:absolute;left:0;right:0;bottom:0;z-index:700;background:var(--card);border-radius:22px 22px 0 0;padding:10px 18px calc(var(--safe-b) + 18px);transform:translateY(105%);transition:transform .25s ease;box-shadow:0 -10px 40px rgba(0,0,0,.5);max-width:520px;margin:0 auto}
 .sheet.on{transform:none}
 .grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 14px}
@@ -176,6 +176,15 @@ path.hunter-zone{animation:hz 1.6s ease-in-out infinite}
 .leaflet-control-scale{margin-bottom:calc(var(--safe-b) + 92px)!important;margin-right:12px!important}
 .leaflet-control-attribution{font-size:9px!important;opacity:.7}
 .leaflet-bottom.leaflet-right{bottom:0}
+
+
+.outbar{position:absolute;top:calc(var(--safe-t) + 170px);left:12px;right:12px;z-index:560;background:var(--red);color:#fff;border-radius:14px;padding:10px 14px;text-align:center;font-weight:800;animation:dangerglow .8s infinite}
+.outbar .big{font-size:30px;font-variant-numeric:tabular-nums;line-height:1.1}
+.outbar small{display:block;font-weight:600;opacity:.9}
+.pingline{font-size:12px;color:var(--mute);margin-top:3px}
+.pingline.soon{color:var(--amber);font-weight:800}
+.zoneinfo{font-size:13px;color:var(--mute);line-height:1.5;margin:-2px 0 14px}
+.zoneinfo.fast{color:var(--amber)}
 
 /* ---------- fin ---------- */
 #end .col{text-align:center}
@@ -203,6 +212,7 @@ path.hunter-zone{animation:hz 1.6s ease-in-out infinite}
 .toast{pointer-events:auto;background:#fff;color:#111;border-radius:99px;padding:10px 18px;font-weight:650;font-size:15px;box-shadow:0 10px 30px -8px rgba(0,0,0,.5);display:flex;gap:12px;align-items:center;animation:tin .25s ease}
 .toast button{color:var(--red);font-weight:800}
 @keyframes tin{from{transform:translateY(12px);opacity:0}}
+body:has(.sheet.on) #toasts{bottom:calc(var(--safe-b) + 290px)}
 .modal{position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:20px}
 .modal .box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;max-width:420px;width:100%;max-height:85vh;overflow-y:auto}
 .modal h2{margin:0 0 10px;font-size:22px}
@@ -249,7 +259,7 @@ path.hunter-zone{animation:hz 1.6s ease-in-out infinite}
     </div>
 
     <button class="link" id="btnRules">Comment on joue ?</button>
-    <p class="foot">Ta position exacte ne quitte jamais ton téléphone :<br>les autres ne reçoivent que ton cercle.</p>
+    <p class="foot">Ta position n'est envoyée qu'aux joueurs de ta partie,<br>et seulement le temps du jeu.</p>
   </div>
 </section>
 
@@ -282,14 +292,20 @@ path.hunter-zone{animation:hz 1.6s ease-in-out infinite}
       <h3>Réglages</h3>
       <div class="row"><span class="k">Durée</span><span class="v" id="durOut">20 min</span></div>
       <input type="range" id="durIn" min="5" max="60" step="5" value="20">
-      <div class="row"><span class="k">Avance des évadés</span></div>
+      <div class="row"><span class="k">Taille de la zone</span><span class="v" id="areaOut">1 km²</span></div>
+      <input type="range" id="areaIn" min="0" max="6" step="1" value="3">
+      <p class="zoneinfo" id="zoneInfo"></p>
+      <div class="row"><span class="k">Position envoyée au chasseur</span></div>
+      <div class="seg" id="pingSeg">
+        <button data-v="30">30 s</button><button data-v="60">1 min</button><button data-v="120">2 min</button><button data-v="180">3 min</button><button data-v="300">5 min</button>
+      </div>
+      <div class="row" style="margin-top:16px"><span class="k">Avance des évadés</span></div>
       <div class="seg" id="headSeg">
         <button data-v="0">Aucune</button><button data-v="30">30 s</button><button data-v="60">1 min</button><button data-v="120">2 min</button>
       </div>
       <div class="row" style="margin-top:16px"><span class="k">Chasseur</span></div>
       <div class="seg" id="huntSeg"><button data-v="random">Aléatoire</button><button data-v="pick">Désigner</button></div>
-      <div class="row" style="margin-top:16px"><span class="k">Les évadés voient leurs alliés</span><button class="switch" id="alliesSw" aria-label="Alliés visibles"></button></div>
-      <button class="btn primary" id="btnStart" style="margin-top:14px">Lancer la partie</button>
+      <button class="btn primary" id="btnStart" style="margin-top:18px">Lancer la partie</button>
       <p class="hint" id="startHint"></p>
     </div>
 
@@ -318,18 +334,20 @@ path.hunter-zone{animation:hz 1.6s ease-in-out infinite}
   <div class="hud-top">
     <div class="hudcard">
       <div class="timer" id="timer">--:--</div>
-      <div class="hsub"><span class="roletag" id="roleTag">—</span><span id="diam">Ø 300 m</span></div>
+      <div class="hsub"><span class="roletag" id="roleTag">—</span><span id="diam">Zone</span></div>
+      <div class="pingline" id="pingLine"></div>
     </div>
     <div class="chips" id="chips"></div>
   </div>
 
   <div class="banner-evader hidden" id="headBanner"></div>
-  <div class="caughtbar hidden" id="caughtBar">Tu as été attrapé·e. Tu restes en spectateur.</div>
+  <div class="caughtbar hidden" id="caughtBar">Tu es éliminé·e. Tu restes en spectateur.</div>
+  <div class="outbar hidden" id="outBar"><small>HORS ZONE — reviens vite !</small><div class="big" id="outCd">0:10</div><small id="outTxt"></small></div>
 
   <div class="overlay blind hidden" id="blindOv">
     <div class="r-pre">Les évadés s'enfuient</div>
     <div class="big" id="blindCd">1:00</div>
-    <p>Ferme les yeux, compte, et prépare ta traque. La carte s'ouvre à zéro.</p>
+    <p>Ferme les yeux, compte, et prépare ta traque. Les premières positions arrivent à zéro.</p>
   </div>
 
   <div class="hud-bot">
@@ -382,22 +400,26 @@ path.hunter-zone{animation:hz 1.6s ease-in-out infinite}
 <script>
 'use strict';
 /* =====================================================================
-   TRAQUE — jeu de poursuite grandeur nature
-   Site statique (GitHub Pages). Synchro temps réel via un serveur MQTT
-   public (WebSocket sécurisé). Seuls les CERCLES transitent sur le réseau,
-   jamais la position exacte d'un joueur.
+   TRAQUE — jeu de poursuite grandeur nature (règles v2)
+   - Une ZONE (cercle) se resserre : de la taille choisie (≤ 10 km²) à 100 m².
+   - Les évadés voient le chasseur et leurs alliés en direct.
+   - Le chasseur reçoit la position des évadés figée, actualisée à
+     intervalle régulier (2 min par défaut).
+   - Sortir de la zone plus de 10 s = éliminé·e.
+   Synchro : serveur MQTT public (WebSocket sécurisé), site statique.
    ===================================================================== */
 
 const CFG = {
-  NS: 'traque-noyon-7k2/v1',            // espace de noms des messages (évite les collisions)
+  NS: 'traque-noyon-7k2/v2',             // espace de noms des messages
   MAX: 6, MIN: 2,
-  D_START: 300,                          // diamètre des cercles au départ (m)
-  D_END: 10,                             // diamètre à 1 minute de la fin (m)
-  KEEP: 0.9,                             // on redessine le cercle quand on sort de 90 % du rayon
-  OFFSET: 0.65,                          // décalage max du centre (fraction du rayon)
-  HB: 10000,                             // battement de présence (ms)
-  OFFLINE: 45000,                        // au-delà : « hors ligne »
-  STALE_GPS: 30000,                      // pas de fix GPS depuis… : « signal perdu »
+  AREAS: [0.1, 0.25, 0.5, 1, 2, 5, 10],  // tailles de zone proposées (km²)
+  AREA_END: 100,                         // surface finale (m²), atteinte 1 min avant la fin
+  GRACE_OUT: 10000,                      // temps hors zone toléré (ms)
+  ZONE_SAFE: 30000,                      // pas d'élimination pendant les 30 premières s (ni pendant l'avance)
+  GPS_TOL: 15,                           // marge d'imprécision GPS max accordée (m)
+  DANGER: 40,                            // alerte « chasseur tout proche » (m)
+  LIVE_EVERY: 3000,                      // envoi de la position en direct (ms, si on a bougé)
+  HB: 10000, OFFLINE: 45000, STALE_GPS: 30000,
   BROKERS: [                             // le code PIN choisit le serveur (PIN % 2)
     'wss://broker.emqx.io:8084/mqtt',
     'wss://broker.hivemq.com:8884/mqtt'
@@ -409,12 +431,12 @@ const CFG = {
     mqtt: ['https://cdn.jsdelivr.net/npm/mqtt@5/dist/mqtt.min.js','https://unpkg.com/mqtt@5/dist/mqtt.min.js']
   }
 };
-const HUNTER_COLOR = '#ff3b30';
+const HUNTER_COLOR = '#ff3b30', ZONE_COLOR = '#ffb020';
 const Q = new URLSearchParams(location.search);
 const TEST = Q.has('test');               // ?test : réseau local entre onglets + position au doigt
 const store = TEST ? sessionStorage : localStorage;
 
-/* ---------- petits utilitaires ---------- */
+/* ---------- utilitaires ---------- */
 const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -422,6 +444,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 function rid(n = 8){ const a = 'abcdefghjkmnpqrstuvwxyz23456789'; let s = ''; for (const x of crypto.getRandomValues(new Uint8Array(n))) s += a[x % a.length]; return s; }
 function fmtClock(ms){ ms = Math.max(0, ms); const s = Math.ceil(ms / 1000); const m = Math.floor(s / 60); return m + ':' + String(s % 60).padStart(2, '0'); }
 function fmtDist(m){ if (m == null || !isFinite(m)) return '—'; return m < 1000 ? Math.round(m) + ' m' : (m / 1000).toFixed(m < 10000 ? 2 : 1).replace('.', ',') + ' km'; }
+function fmtArea(km2){ return km2 < 1 ? String(km2).replace('.', ',') + ' km²' : km2 + ' km²'; }
+function fmtSec(s){ return s < 60 ? s + ' s' : (s / 60) + ' min'; }
 function vibrate(p){ try { navigator.vibrate && navigator.vibrate(p); } catch(e){} }
 
 let MY_ID = store.getItem('tq_id');
@@ -443,8 +467,10 @@ function movePt(p, m, brg){
   const dLat = m * Math.cos(rad(brg)) / RE, dLng = m * Math.sin(rad(brg)) / (RE * Math.cos(rad(p.lat)));
   return {lat: p.lat + deg(dLat), lng: p.lng + deg(dLng)};
 }
+const CARD = ['au nord', 'au nord-est', "à l'est", 'au sud-est', 'au sud', 'au sud-ouest', "à l'ouest", 'au nord-ouest'];
+const cardinal = b => CARD[Math.round(b / 45) % 8];
 
-/* ---------- chargement des bibliothèques (avec CDN de secours) ---------- */
+/* ---------- bibliothèques (CDN de secours) ---------- */
 function loadScript(urls){
   return new Promise(res => {
     const tryOne = i => {
@@ -464,15 +490,19 @@ const LIBS = {
 };
 
 /* =====================================================================
-   RÉSEAU : deux « bus » interchangeables
-   - MqttBus  : vrai jeu, serveur MQTT public, messages « retenus »
-   - LocalBus : mode test, onglets du même navigateur (localStorage)
-   Tous les messages sont retenus : un joueur qui (re)arrive reçoit l'état.
+   RÉSEAU
+   Sujets : room · p/<id> profil · live/<id> position en direct ·
+            snap/<id> position relevée pour le chasseur · k/<id> élimination
+   Le téléphone du chasseur ne s'abonne PAS aux positions en direct.
    ===================================================================== */
+function topicMatch(sub, pats){
+  return pats.some(p => p === '#' || p === sub ||
+    (p.endsWith('/+') && sub.startsWith(p.slice(0, -1)) && !sub.slice(p.length - 1).includes('/')));
+}
 class Bus {
-  constructor(){ this.base = null; this.h = []; this.state = 'off'; }
+  constructor(){ this.base = null; this.subs = ['#']; this.h = []; this.state = 'off'; }
   on(fn){ this.h.push(fn); }
-  emit(sub, obj, retained){ for (const f of this.h) f(sub, obj, retained); }
+  emit(sub, obj, retained){ if (!topicMatch(sub, this.subs)) return; for (const f of this.h) f(sub, obj, retained); }
   setState(s){ if (s !== this.state){ this.state = s; render(); } }
 }
 class MqttBus extends Bus {
@@ -499,11 +529,11 @@ class MqttBus extends Bus {
       });
     });
   }
-  watch(base){
+  watch(base, subs = ['#']){
     return new Promise(res => {
-      if (this.base) this.c.unsubscribe(this.base + '/#');
-      this.base = base;
-      this.c.subscribe(base + '/#', {qos: 1}, () => res());
+      if (this.base) this.c.unsubscribe(this.subs.map(s => this.base + '/' + s));
+      this.base = base; this.subs = subs;
+      this.c.subscribe(subs.map(s => base + '/' + s), {qos: 1}, () => res());
     });
   }
   pub(sub, obj){
@@ -519,8 +549,8 @@ class LocalBus extends Bus {
     addEventListener('storage', this._st);
   }
   async connect(){ this.setState('on'); }
-  async watch(base){
-    this.base = base;
+  async watch(base, subs = ['#']){
+    this.base = base; this.subs = subs;
     const keys = [];
     for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k.startsWith('tqbus:' + base + '/')) keys.push(k); }
     for (const k of keys) this._in(k.slice(6), localStorage.getItem(k), true);
@@ -543,24 +573,20 @@ class LocalBus extends Bus {
    ÉTAT
    ===================================================================== */
 const S = {
-  bus: null, pin: null, joined: false, leaving: false,
-  room: null,        // état de la partie (écrit par le créateur)
-  prof: {},          // profils joueurs  p/<id>
-  circ: {},          // cercles          c/<id>
-  catches: {},       // captures         k/<id>
-  offset: 0,         // décalage d'horloge par rapport au créateur
+  bus: null, pin: null, joined: false, leaving: false, subsKey: '#',
+  room: null, prof: {}, live: {}, snap: {}, catches: {},
+  offset: 0,
   me: {name: '', color: null, joinedAt: 0},
   gps: {status: 'idle', pos: null, acc: null, lastFix: 0, heading: null, watch: null},
-  myCircle: null, circleDirty: false, lastCirclePub: 0, lastHb: 0,
-  seenCatch: new Set(), inDanger: false, compassPick: null,
+  lastLivePub: 0, lastLivePos: null, lastSnapIdx: -1, lastHb: 0, outSince: null,
+  seenCatch: new Set(), inDanger: false, compassPick: null, lastPingSeen: -1,
   walked: 0, lastWalkPos: null, lastPhase: null, sheetId: null, wl: null
 };
 const now = () => Date.now() + S.offset;
 const baseOf = pin => CFG.NS + '/' + pin;
 const isHost = () => !!S.room && S.room.host === MY_ID;
 
-/* ---------- session (pour reprendre après un rechargement) ---------- */
-function saveSession(){ store.setItem('tq_session', JSON.stringify({pin: S.pin, at: Date.now(), circle: S.myCircle})); }
+function saveSession(){ store.setItem('tq_session', JSON.stringify({pin: S.pin, at: Date.now()})); }
 function getSession(){ try { const s = JSON.parse(store.getItem('tq_session')); if (s && Date.now() - s.at < 3 * 3600e3) return s; } catch(e){} return null; }
 function clearSession(){ store.removeItem('tq_session'); }
 
@@ -573,20 +599,25 @@ function onMsg(sub, obj, retained){
     const had = S.room;
     S.room = obj;
     if (!obj && had && S.joined && !S.leaving){ closedByHost(); return; }
-    if (obj && had && obj.round !== had.round){ S.myCircle = null; S.compassPick = null; }
+    if (obj && had && obj.round !== had.round){ S.compassPick = null; S.lastSnapIdx = -1; }
     if (obj && !retained && obj.host !== MY_ID && obj.ts) syncClock(obj.ts);
-  } else if (kind === 'p' && id){
+  } else if (!id) return;
+  else if (kind === 'p'){
     if (obj) S.prof[id] = obj; else delete S.prof[id];
     if (obj && !retained && S.room && id === S.room.host && id !== MY_ID && obj.ts) syncClock(obj.ts);
-  } else if (kind === 'c' && id){
-    if (obj) S.circ[id] = obj; else delete S.circ[id];
-  } else if (kind === 'k' && id){
+  } else if (kind === 'live'){
+    if (obj) S.live[id] = obj; else delete S.live[id];
+  } else if (kind === 'snap'){
+    if (obj) S.snap[id] = obj; else delete S.snap[id];
+    if (obj && !retained && S.room && isHunter() && obj.round === S.room.round && obj.idx > S.lastPingSeen){
+      S.lastPingSeen = obj.idx; vibrate(90); toast('Nouvelles positions reçues');
+    }
+  } else if (kind === 'k'){
     if (obj) S.catches[id] = obj; else delete S.catches[id];
     onCatch(id, obj, retained);
   }
   scheduleRender();
 }
-// L'horloge du créateur fait foi (utile si un téléphone n'est pas à l'heure).
 function syncClock(hostTs){
   const off = hostTs - Date.now();
   if (Math.abs(off) < 1500){ if (Math.abs(S.offset) >= 1500) S.offset = 0; return; }
@@ -607,22 +638,22 @@ function roster(){
 function colorOwner(color, list = roster()){ return list.find(p => p.color === color); }
 function isReady(p, list){ return !!(p && p.name && p.name.trim() && p.color && colorOwner(p.color, list)?.id === p.id); }
 function players(){ return (S.room && S.room.players) || []; }
+function inGame(id = MY_ID){ return players().some(p => p.id === id); }
 function pInfo(id){ return players().find(p => p.id === id) || S.prof[id] || {id, name: '?', color: '#888'}; }
-function isHunter(id = MY_ID){ return !!S.room && S.room.hunter === id; }
+function isHunter(id = MY_ID){ return !!S.room && !!S.room.players && S.room.hunter === id; }
 function evaders(){ return players().filter(p => p.id !== S.room.hunter); }
 function leftThisRound(id){ const p = S.prof[id]; return !!(p && p.left && p.round === S.room.round); }
-function caughtAt(id){
-  const k = S.catches[id], r = S.room;
-  return k && k.round === r.round && k.at <= r.endAt + 3000 ? k.at : null;
-}
-function isOut(id){ return caughtAt(id) != null ? 'caught' : (leftThisRound(id) ? 'left' : false); }
+function kOf(id){ const k = S.catches[id], r = S.room; return k && r && k.round === r.round && k.at <= r.endAt + 3000 ? k : null; }
+function outAt(id){ const k = kOf(id); return k ? k.at : null; }
+function isOut(id){ const k = kOf(id); if (k) return k.by === 'zone' ? 'zone' : 'caught'; return leftThisRound(id) ? 'left' : false; }
 function result(){
   const r = S.room; if (!r || !r.players || !r.startAt) return null;
-  if (leftThisRound(r.hunter)) return {winner: 'evaders', reason: 'hunter-left', at: S.prof[r.hunter].ts};
+  if (leftThisRound(r.hunter)) return {winner: 'evaders', reason: 'hunter-left', at: Math.min(S.prof[r.hunter].ts, r.endAt)};
+  if (isOut(r.hunter) === 'zone') return {winner: 'evaders', reason: 'hunter-zone', at: outAt(r.hunter)};
   const ev = evaders();
   if (ev.length && ev.every(p => isOut(p.id))){
-    const at = Math.max(r.startAt, ...ev.map(p => caughtAt(p.id) || (S.prof[p.id] && S.prof[p.id].ts) || r.startAt));
-    return {winner: 'hunter', reason: 'all-caught', at: Math.min(at, r.endAt)};
+    const at = Math.max(r.startAt, ...ev.map(p => outAt(p.id) || (S.prof[p.id] && S.prof[p.id].ts) || r.startAt));
+    return {winner: 'hunter', reason: 'all-out', at: Math.min(at, r.endAt)};
   }
   if (now() >= r.endAt) return {winner: 'evaders', reason: 'time', at: r.endAt};
   return null;
@@ -635,23 +666,35 @@ function phase(){
   return (result() || (r.status === 'ended' && r.result)) ? 'ended' : 'playing';
 }
 function blindLeft(){ const r = S.room; return r && r.startAt ? r.startAt + r.settings.head * 1000 - now() : 0; }
-// Diamètre : 300 m au départ → 10 m une minute avant la fin, puis stable.
-function radiusAt(t){
-  const r = S.room; if (!r || !r.startAt) return CFG.D_START / 2;
+
+/* ---------- zone ---------- */
+const R_END = Math.sqrt(CFG.AREA_END / Math.PI);
+function zoneR0(area){ return Math.sqrt(area * 1e6 / Math.PI); }
+// Le rayon diminue régulièrement de la taille de départ à 100 m², atteinte 1 min avant la fin.
+function zoneR(t){
+  const r = S.room; if (!r || !r.startAt) return zoneR0(r ? r.settings.area : 1);
   const t0 = r.startAt, t1 = Math.max(t0 + 1, r.endAt - 60000);
   const f = clamp((t - t0) / (t1 - t0), 0, 1);
-  return (CFG.D_START + (CFG.D_END - CFG.D_START) * f) / 2;
+  return zoneR0(r.settings.area) + (R_END - zoneR0(r.settings.area)) * f;
 }
+function shrinkSpeed(st){ return (zoneR0(st.area) - R_END) / Math.max(1, st.duration - 1); } // m/min
+
+/* ---------- relevés pour le chasseur ---------- */
+function pingStart(){ return S.room.startAt + S.room.settings.head * 1000; }
+function pingIdx(t = now()){ return t < pingStart() ? -1 : Math.floor((t - pingStart()) / (S.room.settings.ping * 1000)); }
+function nextPingIn(){
+  const t = now(), ps = pingStart(), iv = S.room.settings.ping * 1000;
+  return t < ps ? ps - t : iv - ((t - ps) % iv);
+}
+function snapOf(id){ const s = S.snap[id], r = S.room; return s && r && s.round === r.round && s.lat != null ? s : null; }
+function liveOf(id){ const s = S.live[id], r = S.room; return s && r && s.round === r.round ? s : null; }
 
 /* =====================================================================
    GÉOLOCALISATION + BOUSSOLE
    ===================================================================== */
 function startGPS(){
   if (S.gps.watch != null || S.gps.status === 'ok') return;
-  if (TEST){
-    const p = movePt(CFG.HOME, Math.random() * 250, Math.random() * 360);
-    setFakePos(p); S.gps.watch = 'fake'; return;
-  }
+  if (TEST){ setFakePos(movePt(CFG.HOME, Math.random() * 250, Math.random() * 360)); S.gps.watch = 'fake'; return; }
   if (!window.isSecureContext){ S.gps.status = 'insecure'; render(); return; }
   if (!('geolocation' in navigator)){ S.gps.status = 'unsupported'; render(); return; }
   S.gps.status = 'pending'; render();
@@ -662,15 +705,18 @@ function onPos(e){
   const acc = e.coords.accuracy;
   S.gps.pos = pos; S.gps.acc = acc; S.gps.lastFix = Date.now();
   S.gps.status = acc > 60 ? 'weak' : 'ok';
-  // distance parcourue (uniquement pendant la partie, positions fiables)
   if (phase() === 'playing' && acc <= 35){
     if (S.lastWalkPos){
-      const d = dist(S.lastWalkPos.p, pos), dt = (Date.now() - S.lastWalkPos.t) / 1000;
-      if (d > Math.max(5, acc * 0.6) && d / Math.max(dt, 1) < 12){ S.walked += d; S.lastWalkPos = {p: pos, t: Date.now()}; }
-      else if (d / Math.max(dt, 1) >= 12) S.lastWalkPos = {p: pos, t: Date.now()};
+      const d = dist(S.lastWalkPos.p, pos), dt = Math.max(1, (Date.now() - S.lastWalkPos.t) / 1000);
+      if (d > Math.max(5, acc * 0.6) && d / dt < 12){ S.walked += d; S.lastWalkPos = {p: pos, t: Date.now()}; }
+      else if (d / dt >= 12) S.lastWalkPos = {p: pos, t: Date.now()};
     } else S.lastWalkPos = {p: pos, t: Date.now()};
   }
-  if (['countdown', 'playing'].includes(phase())) updateMyCircle();
+  if (S.joined && ['countdown', 'playing'].includes(phase())){ pubLive(); checkZone(); }
+  else if (S.joined && phase() === 'lobby' && S.bus){
+    const last = S.prof[MY_ID] && S.prof[MY_ID].pos;
+    if (!last || dist(last, pos) > 15) pubMe();               // salon : position à jour pour placer la zone
+  }
   scheduleRender();
 }
 function onPosErr(err){
@@ -680,6 +726,8 @@ function onPosErr(err){
   render();
 }
 function setFakePos(ll){ onPos({coords: {latitude: ll.lat, longitude: ll.lng, accuracy: 5}}); }
+function gpsFresh(){ return !!S.gps.pos && (TEST || Date.now() - S.gps.lastFix < CFG.STALE_GPS); }
+function gpsState(){ return gpsFresh() ? (S.gps.status === 'weak' ? 'weak' : 'ok') : S.gps.status; }
 
 let compassStarted = false;
 async function startCompass(){
@@ -690,8 +738,8 @@ async function startCompass(){
   } catch(e){}
   const h = e => {
     let hd = null;
-    if (typeof e.webkitCompassHeading === 'number') hd = e.webkitCompassHeading;           // iPhone
-    else if (e.absolute && typeof e.alpha === 'number') hd = (360 - e.alpha) % 360;        // Android
+    if (typeof e.webkitCompassHeading === 'number') hd = e.webkitCompassHeading;
+    else if (e.absolute && typeof e.alpha === 'number') hd = (360 - e.alpha) % 360;
     if (hd == null) return;
     const scr = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
     S.gps.heading = (hd + scr + 360) % 360;
@@ -712,33 +760,43 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /* =====================================================================
-   MON CERCLE — calculé sur MON téléphone, seul le cercle est envoyé
-   Le centre est tiré au hasard autour de moi et ne bouge pas tant que
-   je reste bien à l'intérieur. Quand le cercle rétrécit ou que je m'en
-   éloigne, un nouveau cercle est tiré.
+   ENVOIS PENDANT LA PARTIE
    ===================================================================== */
-function gpsFresh(){ return S.gps.pos && (TEST || Date.now() - S.gps.lastFix < CFG.STALE_GPS); }
-function updateMyCircle(){
-  const r = S.room; if (!r || !r.players || !players().some(p => p.id === MY_ID)) return;
-  const R = radiusAt(now());
-  if (gpsFresh()){
-    const c = S.myCircle, pos = S.gps.pos;
-    if (!c || c.round !== r.round || dist(pos, c) > R * CFG.KEEP){
-      const m = R * CFG.OFFSET * Math.sqrt(Math.random());
-      S.myCircle = {...movePt(pos, m, Math.random() * 360), round: r.round};
-      S.circleDirty = true; saveSession();
-    }
-  }
-  const since = Date.now() - S.lastCirclePub;
-  if ((S.circleDirty && since > 1500) || since > CFG.HB){
-    const c = S.myCircle && S.myCircle.round === r.round ? S.myCircle : null;
-    S.bus.pub('c/' + MY_ID, {round: r.round, lat: c ? c.lat : null, lng: c ? c.lng : null, ts: now(), gps: gpsFresh() ? 'ok' : S.gps.status});
-    S.lastCirclePub = Date.now(); S.circleDirty = false;
+function pubLive(){
+  if (!inGame() || isOut(MY_ID) || !gpsFresh()) return;
+  const p = S.gps.pos, since = Date.now() - S.lastLivePub;
+  const moved = !S.lastLivePos || dist(p, S.lastLivePos) > 3;
+  if ((moved && since >= CFG.LIVE_EVERY) || since >= CFG.HB){
+    S.bus.pub('live/' + MY_ID, {round: S.room.round, lat: +p.lat.toFixed(6), lng: +p.lng.toFixed(6), acc: Math.round(S.gps.acc || 0), ts: now()});
+    S.lastLivePub = Date.now(); S.lastLivePos = p;
   }
 }
-function circleOf(id){
-  const c = S.circ[id], r = S.room;
-  return c && r && c.round === r.round && c.lat != null ? c : null;
+// À chaque échéance, l'évadé envoie au chasseur sa position du moment.
+function pubSnap(){
+  if (!inGame() || isHunter() || isOut(MY_ID)) return;
+  const idx = pingIdx(); if (idx < 0) return;
+  const cur = S.snap[MY_ID];
+  const last = cur && cur.round === S.room.round ? cur.idx : -1;
+  const ok = gpsFresh();
+  const retry = idx === last && cur.lat == null && ok;          // pas de GPS au relevé : on renvoie dès qu'il revient
+  if (!retry && (idx <= last || idx <= S.lastSnapIdx)) return;
+  S.lastSnapIdx = idx;
+  S.bus.pub('snap/' + MY_ID, {round: S.room.round, idx, lat: ok ? +S.gps.pos.lat.toFixed(6) : null, lng: ok ? +S.gps.pos.lng.toFixed(6) : null, ts: now()});
+}
+// Sortie de zone : chacun surveille sa propre position.
+function checkZone(){
+  const r = S.room;
+  if (phase() !== 'playing' || !r.zone || !inGame() || isOut(MY_ID)){ S.outSince = null; return; }
+  if (now() < r.startAt + Math.max(r.settings.head * 1000, CFG.ZONE_SAFE)){ S.outSince = null; return; }
+  if (!gpsFresh()) return;                                       // sans GPS, on ne sanctionne pas
+  const over = dist(S.gps.pos, r.zone) - Math.min(S.gps.acc || 0, CFG.GPS_TOL) - zoneR(now());
+  if (over > 0){
+    if (!S.outSince){ S.outSince = Date.now(); vibrate([300, 100, 300, 100, 300]); }
+    else if (Date.now() - S.outSince > CFG.GRACE_OUT){
+      S.bus.pub('k/' + MY_ID, {round: r.round, by: 'zone', at: now()});
+      S.outSince = null;
+    }
+  } else S.outSince = null;
 }
 
 /* =====================================================================
@@ -746,7 +804,9 @@ function circleOf(id){
    ===================================================================== */
 function pubMe(extra = {}){
   Object.assign(S.me, extra);
-  S.bus && S.bus.pub('p/' + MY_ID, {...S.me, id: MY_ID, ts: now(), gps: gpsFresh() ? (S.gps.status === 'weak' ? 'weak' : 'ok') : S.gps.status});
+  // La position n'apparaît dans le profil que dans le salon (pour placer la zone).
+  const pos = phase() === 'lobby' && gpsFresh() ? {lat: +S.gps.pos.lat.toFixed(5), lng: +S.gps.pos.lng.toFixed(5)} : null;
+  S.bus && S.bus.pub('p/' + MY_ID, {...S.me, id: MY_ID, ts: now(), gps: gpsState(), pos});
   S.lastHb = Date.now();
 }
 function pubRoom(patch){
@@ -759,8 +819,9 @@ function bindBus(bus){
   S.bus = bus; bus.on(onMsg);
 }
 function resetGame(){
-  S.room = null; S.prof = {}; S.circ = {}; S.catches = {}; S.offset = 0;
-  S.myCircle = null; S.seenCatch = new Set(); S.compassPick = null; S.lastPhase = null; S.inDanger = false;
+  S.room = null; S.prof = {}; S.live = {}; S.snap = {}; S.catches = {}; S.offset = 0; S.subsKey = '#';
+  S.seenCatch = new Set(); S.compassPick = null; S.lastPhase = null; S.inDanger = false; S.outSince = null;
+  S.lastSnapIdx = -1; S.lastPingSeen = -1;
 }
 function makePin(idx){
   let n; do { n = 1000 + Math.floor(Math.random() * 9000); } while (n % CFG.BROKERS.length !== idx);
@@ -770,6 +831,19 @@ function roomDead(){
   const r = S.room; if (!r) return true;
   const h = S.prof[r.host];
   return !h || h.left || now() - (h.ts || 0) > 10 * 60000;
+}
+// Le chasseur n'écoute que ce qu'il a le droit de voir.
+function wantedSubs(){
+  const r = S.room;
+  return r && r.players && r.status !== 'lobby' && r.hunter === MY_ID ? ['room', 'p/+', 'k/+', 'snap/+'] : ['#'];
+}
+function syncSubs(){
+  if (!S.bus || !S.pin) return;
+  const want = wantedSubs(), key = want.join(',');
+  if (key === S.subsKey) return;
+  S.subsKey = key;
+  if (want[0] !== '#') S.live = {};
+  S.bus.watch(baseOf(S.pin), want);
 }
 
 async function createGame(){
@@ -794,8 +868,8 @@ async function createGame(){
   }
   resetGame();
   S.pin = pin; S.joined = true;
-  S.room = {v: 1, host: MY_ID, status: 'lobby', round: 1, created: Date.now(), ts: Date.now(),
-    settings: {duration: 20, head: 60, hunterMode: 'random', hunterPick: null, allies: false}};
+  S.room = {v: 2, host: MY_ID, status: 'lobby', round: 1, created: Date.now(), ts: Date.now(),
+    settings: {duration: 20, area: 1, ping: 120, head: 60, hunterMode: 'random', hunterPick: null}};
   bus.pub('room', S.room);
   S.me = {name: store.getItem('tq_name') || '', color: null, joinedAt: now(), left: false};
   pubMe();
@@ -819,20 +893,20 @@ async function joinGame(pin){
   const fail = msg => { bus.close(); S.bus = null; resetGame(); clearSession(); render(); alertBox('Impossible de rejoindre', msg); };
   const r = S.room;
   if (!r || roomDead()) return fail(`Aucune partie active avec le code <b>${pin}</b>. Vérifie le code auprès du créateur.`);
-  const inGame = players().some(p => p.id === MY_ID);
-  if (r.status !== 'lobby' && !inGame) return fail('Cette partie a déjà commencé. Attends la prochaine manche ou demande un nouveau code.');
+  if (r.status !== 'lobby' && !inGame()) return fail('Cette partie a déjà commencé. Attends la prochaine manche ou demande un nouveau code.');
   const ros = roster();
   if (r.status === 'lobby' && !ros.some(p => p.id === MY_ID) && ros.length >= CFG.MAX) return fail(`La partie est complète (${CFG.MAX} joueurs maximum).`);
   S.pin = pin; S.joined = true;
-  const old = S.prof[MY_ID];
-  const keep = old && !old.left;
+  const old = S.prof[MY_ID], keep = old && !old.left;
   S.me = {name: (old && old.name) || store.getItem('tq_name') || '', color: keep ? old.color : null, joinedAt: keep ? old.joinedAt : now(), left: false};
-  const sess = getSession();
-  if (sess && sess.pin === pin && sess.circle && r.round === sess.circle.round) S.myCircle = sess.circle;
+  if (S.snap[MY_ID] && S.snap[MY_ID].round === r.round) S.lastSnapIdx = S.snap[MY_ID].idx;
   pubMe();
   saveSession(); keepAwake(true); render();
 }
 
+function clearRoundData(ids){
+  for (const id of ids){ S.bus.pub('k/' + id, null); S.bus.pub('snap/' + id, null); S.bus.pub('live/' + id, null); }
+}
 async function leaveGame(){
   const host = isHost(), ph = phase();
   const msg = host
@@ -841,12 +915,13 @@ async function leaveGame(){
   if (!await confirmBox('Quitter la partie ?', msg, 'Quitter')) return;
   S.leaving = true;
   if (host){
-    for (const id of Object.keys(S.circ)) S.bus.pub('c/' + id, null);
-    for (const id of Object.keys(S.catches)) S.bus.pub('k/' + id, null);
-    for (const id of Object.keys(S.prof)) S.bus.pub('p/' + id, null);
+    const ids = new Set([...Object.keys(S.prof), ...players().map(p => p.id)]);
+    clearRoundData(ids);
+    for (const id of ids) S.bus.pub('p/' + id, null);
     S.bus.pub('room', null);
   } else {
     pubMe({left: true, round: S.room ? S.room.round : 0});
+    S.bus.pub('live/' + MY_ID, null);
   }
   await sleep(500);
   teardown();
@@ -862,51 +937,56 @@ function closedByHost(){
 }
 
 function startGame(){
-  const ros = roster();
+  const ros = roster(), st = S.room.settings;
   if (ros.length < CFG.MIN) return toast('Il faut au moins 2 joueurs');
-  const notReady = ros.filter(p => !isReady(p, ros));
-  if (notReady.length) return toast('Tout le monde doit avoir un pseudo et une couleur');
+  if (ros.some(p => !isReady(p, ros))) return toast('Tout le monde doit avoir un pseudo et une couleur');
+  if (st.hunterMode === 'pick' && !ros.some(p => p.id === st.hunterPick)) return toast('Touche un joueur pour le désigner chasseur');
+  // Centre de la zone : au milieu des joueurs localisés (sinon sur le créateur, sinon Noyon).
+  const pts = ros.map(p => p.id === MY_ID && gpsFresh() ? S.gps.pos : p.pos).filter(Boolean);
+  const zone = pts.length
+    ? {lat: pts.reduce((a, p) => a + p.lat, 0) / pts.length, lng: pts.reduce((a, p) => a + p.lng, 0) / pts.length}
+    : {...CFG.HOME};
+  const R0 = zoneR0(st.area);
+  const far = ros.filter(p => { const q = p.id === MY_ID && gpsFresh() ? S.gps.pos : p.pos; return q && dist(q, zone) > R0 * 0.9; });
+  const noGps = ros.filter(p => p.gps !== 'ok' && p.gps !== 'weak');
   const go = () => {
-    const st = S.room.settings;
-    const hunter = st.hunterMode === 'pick' && ros.some(p => p.id === st.hunterPick)
-      ? st.hunterPick : ros[Math.floor(Math.random() * ros.length)].id;
+    const hunter = st.hunterMode === 'pick' ? st.hunterPick : ros[Math.floor(Math.random() * ros.length)].id;
     const startAt = now() + 6000;
-    pubRoom({status: 'playing', hunter, startAt, endAt: startAt + st.duration * 60000, result: null,
+    clearRoundData(ros.map(p => p.id));
+    pubRoom({status: 'playing', hunter, startAt, endAt: startAt + st.duration * 60000, result: null, zone,
       players: ros.map(p => ({id: p.id, name: p.name.trim(), color: p.color}))});
   };
-  if (S.room.settings.hunterMode === 'pick' && !ros.some(p => p.id === S.room.settings.hunterPick))
-    return toast('Touche un joueur pour le désigner chasseur');
-  const noGps = ros.filter(p => p.gps !== 'ok' && p.gps !== 'weak');
-  if (noGps.length)
-    confirmBox('Position manquante', `${noGps.map(p => '<b>' + esc(p.name) + '</b>').join(', ')} ${noGps.length > 1 ? "n'ont" : "n'a"} pas encore de position GPS. Sans position, pas de cercle sur la carte. Lancer quand même ?`, 'Lancer').then(ok => ok && go());
+  const warn = [];
+  if (noGps.length) warn.push(`${noGps.map(p => '<b>' + esc(p.name) + '</b>').join(', ')} ${noGps.length > 1 ? "n'ont" : "n'a"} pas de position GPS.`);
+  if (far.length) warn.push(`${far.map(p => '<b>' + esc(p.name) + '</b>').join(', ')} ${far.length > 1 ? 'sont' : 'est'} au bord ou hors de la zone de départ (${fmtArea(st.area)}). Rapprochez-vous ou agrandissez la zone.`);
+  if (warn.length) confirmBox('Avant de lancer', warn.join('<br><br>') + '<br><br>Lancer quand même ?', 'Lancer').then(ok => ok && go());
   else go();
 }
 function replay(){
-  for (const id of Object.keys(S.catches)) S.bus.pub('k/' + id, null);
-  for (const id of Object.keys(S.circ)) S.bus.pub('c/' + id, null);
-  pubRoom({status: 'lobby', round: S.room.round + 1, players: null, hunter: null, startAt: null, endAt: null, result: null});
+  clearRoundData(players().map(p => p.id));
+  pubRoom({status: 'lobby', round: S.room.round + 1, players: null, hunter: null, startAt: null, endAt: null, result: null, zone: null});
 }
 function doCatch(id){
   const r = S.room;
   S.bus.pub('k/' + id, {round: r.round, by: MY_ID, at: now()});
   closeSheet();
-  const name = pInfo(id).name;
-  toast(`${name} attrapé·e !`, 'Annuler', () => { if (phase() !== 'lobby') S.bus.pub('k/' + id, null); }, 8000);
+  toast(`${pInfo(id).name} attrapé·e !`, 'Annuler', () => { if (phase() !== 'lobby' && S.catches[id] && S.catches[id].by === MY_ID) S.bus.pub('k/' + id, null); }, 8000);
 }
 function onCatch(id, obj, retained){
   if (!obj || !S.room || obj.round !== S.room.round) return;
   const key = id + ':' + obj.round;
   if (S.seenCatch.has(key)) return;
   S.seenCatch.add(key);
-  if (retained || obj.by === MY_ID) return;
-  if (id === MY_ID){ vibrate([400, 120, 400]); toast('Tu as été attrapé·e !'); }
-  else { vibrate(180); toast(`${pInfo(id).name} a été attrapé·e`); }
+  if (retained) return;
+  const zone = obj.by === 'zone';
+  if (id === MY_ID){ vibrate([400, 120, 400]); toast(zone ? 'Tu es sorti·e de la zone : éliminé·e' : 'Tu as été attrapé·e !'); }
+  else if (obj.by !== MY_ID){ vibrate(180); toast(`${pInfo(id).name} ${zone ? 'est sorti·e de la zone' : 'a été attrapé·e'}`); }
 }
 
 /* =====================================================================
    CARTE (Leaflet)
    ===================================================================== */
-const M = {map: null, mode: 'plan', layers: {}, circles: {}, me: null, myC: null, rings: [], ringTips: [], tileOk: 0, tileErr: 0, centered: false};
+const M = {map: null, mode: 'plan', layers: {}, marks: {}, me: null, zone: null, mask: null, rings: [], ringTips: [], tileOk: 0, tileErr: 0, fitted: false};
 const MODES = ['plan', 'sat', 'radar'], MODE_LBL = {plan: 'Plan', sat: 'Satellite', radar: 'Radar'};
 function initMap(){
   if (M.map) return true;
@@ -941,91 +1021,114 @@ function drawRings(){
   if (M.mode !== 'radar' || !S.gps.pos) return;
   for (const m of [25, 50, 100, 200, 400, 800]){
     M.rings.push(L.circle(S.gps.pos, {radius: m, color: '#8c95a8', weight: 1, fill: false, opacity: .55, interactive: false, dashArray: m >= 200 ? '4 6' : null}).addTo(M.map));
-    const tip = L.tooltip({permanent: true, direction: 'center', className: 'ringtip', interactive: false})
-      .setLatLng(movePt(S.gps.pos, m, 0)).setContent(m + ' m');
-    M.ringTips.push(tip.addTo(M.map));
+    M.ringTips.push(L.tooltip({permanent: true, direction: 'center', className: 'ringtip', interactive: false})
+      .setLatLng(movePt(S.gps.pos, m, 0)).setContent(m + ' m').addTo(M.map));
   }
 }
-function upsertCircle(id, latlng, radius, style, label, clickable){
-  let o = M.circles[id];
+function upsertMark(id, ll, style, label, clickable){
+  let o = M.marks[id];
   if (!o){
-    const c = L.circle(latlng, {radius, ...style, bubblingMouseEvents: false});
-    c.bindTooltip('', {permanent: true, direction: 'center', className: 'ctip', interactive: false});
-    c.on('click', () => { if (M.circles[id] && M.circles[id].clickable) openSheet(id); });
+    const c = L.circleMarker(ll, {...style, bubblingMouseEvents: false});
+    c.bindTooltip('', {permanent: true, direction: 'top', offset: [0, -10], className: 'ctip', interactive: false});
+    c.on('click', () => { if (M.marks[id] && M.marks[id].clickable) openSheet(id); });
     c.addTo(M.map);
-    o = M.circles[id] = {c, key: ''};
+    o = M.marks[id] = {c, key: ''};
   }
   o.clickable = clickable;
-  o.c.setLatLng(latlng); o.c.setRadius(radius);
+  o.c.setLatLng(ll);
   const key = JSON.stringify(style);
   if (o.key !== key){ o.c.setStyle(style); o.key = key; }
   if (o.label !== label){ o.c.setTooltipContent(label); o.label = label; }
 }
+function zoneRing(c, R, n = 72){ const a = []; for (let i = 0; i < n; i++) a.push(movePt(c, R, i * 360 / n)); return a; }
 function drawMap(){
-  if (!M.map) return;
-  const r = S.room, t = now(), R = radiusAt(t), hunter = isHunter(), blind = blindLeft() > 0;
+  if (!M.map || !S.room || !S.room.zone || !S.room.players) return;
+  const r = S.room, t = now(), R = zoneR(t), hunter = isHunter(), blind = blindLeft() > 0;
+
+  // zone + assombrissement de l'extérieur
+  const outer = [{lat: r.zone.lat - 0.6, lng: r.zone.lng - 0.9}, {lat: r.zone.lat - 0.6, lng: r.zone.lng + 0.9}, {lat: r.zone.lat + 0.6, lng: r.zone.lng + 0.9}, {lat: r.zone.lat + 0.6, lng: r.zone.lng - 0.9}];
+  const ring = zoneRing(r.zone, R);
+  if (!M.mask){
+    M.mask = L.polygon([outer, ring], {stroke: false, fillColor: '#0c0f14', fillOpacity: .38, interactive: false}).addTo(M.map);
+    M.zone = L.circle(r.zone, {radius: R, color: ZONE_COLOR, weight: 3, fill: false, interactive: false}).addTo(M.map);
+  }
+  M.mask.setLatLngs([outer, ring]);
+  M.zone.setLatLng(r.zone); M.zone.setRadius(R);
+
   const shown = new Set();
   for (const p of players()){
     if (p.id === MY_ID) continue;
-    const c = circleOf(p.id); if (!c) continue;
     const pHunter = p.id === r.hunter, out = isOut(p.id);
-    let show;
-    if (hunter) show = !blind;
-    else show = pHunter || (r.settings.allies && !out);
-    if (!show) continue;
-    const stale = now() - (S.circ[p.id].ts || 0) > CFG.OFFLINE;
+    let ll = null, style, label, click = false;
     const col = pHunter ? HUNTER_COLOR : p.color;
-    const style = out
-      ? {color: '#6b7280', weight: 1.5, dashArray: '3 5', fillColor: '#6b7280', fillOpacity: .06, className: ''}
-      : {color: col, weight: pHunter ? 3.5 : 2.5, dashArray: stale ? '2 6' : null, fillColor: col, fillOpacity: pHunter ? .16 : .14, className: pHunter ? 'hunter-zone' : ''};
-    const label = (pHunter ? '🎯 ' : '') + esc(p.name) + (out ? ' ✕' : '') + (stale && !out ? ' ⚠' : '');
-    upsertCircle(p.id, c, R, style, label, hunter && !out && !blind);
+    if (hunter){
+      // le chasseur : positions figées des évadés
+      const s = snapOf(p.id); if (!s || blind) continue;
+      ll = s;
+      const age = fmtClock(t - s.ts);
+      style = out ? {radius: 7, color: '#fff', weight: 2, fillColor: '#6b7280', fillOpacity: .7, dashArray: null}
+                  : {radius: 10, color: '#fff', weight: 3, fillColor: col, fillOpacity: .95, dashArray: '3 3'};
+      label = esc(p.name) + (out ? ' ✕' : ' · il y a ' + age);
+      click = !out;
+    } else {
+      // un évadé : chasseur et alliés en direct
+      const l = liveOf(p.id); if (!l) continue;
+      ll = l;
+      const stale = t - l.ts > CFG.OFFLINE;
+      style = out ? {radius: 7, color: '#fff', weight: 2, fillColor: '#6b7280', fillOpacity: .6, dashArray: null}
+                  : {radius: pHunter ? 12 : 9, color: '#fff', weight: 3, fillColor: col, fillOpacity: 1, dashArray: stale ? '2 4' : null};
+      label = (pHunter ? '🎯 ' : '') + esc(p.name) + (out ? ' ✕' : '') + (stale && !out ? ' ⚠' : '');
+    }
+    upsertMark(p.id, ll, style, label, click);
     shown.add(p.id);
   }
-  for (const id of Object.keys(M.circles)) if (!shown.has(id)){ M.map.removeLayer(M.circles[id].c); delete M.circles[id]; }
+  for (const id of Object.keys(M.marks)) if (!shown.has(id)){ M.map.removeLayer(M.marks[id].c); delete M.marks[id]; }
 
   const myCol = hunter ? HUNTER_COLOR : S.me.color || '#fff';
-  if (S.myCircle && S.myCircle.round === r.round && !isOut(MY_ID)){
-    const st = {radius: R, color: myCol, weight: 2, dashArray: '6 6', fill: true, fillColor: myCol, fillOpacity: .05, interactive: false};
-    if (!M.myC) M.myC = L.circle(S.myCircle, st).addTo(M.map);
-    M.myC.setLatLng(S.myCircle); M.myC.setRadius(R); M.myC.setStyle({color: myCol, fillColor: myCol});
-  } else if (M.myC){ M.map.removeLayer(M.myC); M.myC = null; }
   if (S.gps.pos){
     if (!M.me) M.me = L.circleMarker(S.gps.pos, {radius: 9, color: '#fff', weight: 3, fillColor: myCol, fillOpacity: 1, interactive: false}).addTo(M.map);
-    M.me.setLatLng(S.gps.pos); M.me.setStyle({fillColor: myCol}); M.me.bringToFront();
-    if (!M.centered){ M.map.setView(S.gps.pos, 16); M.centered = true; }
+    M.me.setLatLng(S.gps.pos); M.me.setStyle({fillColor: isOut(MY_ID) ? '#6b7280' : myCol}); M.me.bringToFront();
   }
+  if (!M.fitted){ fitZone(); M.fitted = true; }
   if (M.mode === 'radar' && S.gps.pos){
     if (M.rings.length) M.rings.forEach((l, i) => { l.setLatLng(S.gps.pos); M.ringTips[i].setLatLng(movePt(S.gps.pos, l.getRadius(), 0)); });
     else drawRings();
   }
 }
+function fitZone(){
+  const r = S.room, R = zoneR(now());
+  if (!M.map || !r || !r.zone) return;
+  const pts = [0, 90, 180, 270].map(b => L.latLng(movePt(r.zone, R, b)));
+  if (S.gps.pos) pts.push(L.latLng(S.gps.pos));
+  M.map.fitBounds(L.latLngBounds(pts), {padding: [40, 40], maxZoom: 18});
+}
 function recenter(){
   if (!M.map) return;
   const pts = [];
   if (S.gps.pos) pts.push(L.latLng(S.gps.pos));
-  for (const o of Object.values(M.circles)) pts.push(...[0, 90, 180, 270].map(b => L.latLng(movePt(o.c.getLatLng(), o.c.getRadius(), b))));
-  if (pts.length > 1) M.map.fitBounds(L.latLngBounds(pts), {padding: [60, 60], maxZoom: 18});
-  else if (pts.length) M.map.setView(pts[0], 17);
+  for (const o of Object.values(M.marks)) pts.push(o.c.getLatLng());
+  if (pts.length > 1) M.map.fitBounds(L.latLngBounds(pts), {padding: [70, 70], maxZoom: 18});
+  else fitZone();
 }
 function resetMap(){
   if (!M.map) return;
-  for (const o of Object.values(M.circles)) M.map.removeLayer(o.c);
-  M.circles = {};
-  if (M.myC){ M.map.removeLayer(M.myC); M.myC = null; }
-  M.centered = false;
+  for (const o of Object.values(M.marks)) M.map.removeLayer(o.c);
+  M.marks = {};
+  for (const k of ['zone', 'mask']) if (M[k]){ M.map.removeLayer(M[k]); M[k] = null; }
+  M.fitted = false;
 }
 
 /* ---------- fiche de capture ---------- */
 let armTimer = null;
 function openSheet(id){
-  const p = pInfo(id), c = circleOf(id), R = radiusAt(now());
+  const p = pInfo(id), s = snapOf(id);
   S.sheetId = id;
   $('#shDot').style.background = p.color;
   $('#shName').textContent = p.name;
-  const d = c && S.gps.pos ? dist(S.gps.pos, c) : null;
-  $('#shInfo').innerHTML = `Quelque part dans un cercle de <b>${fmtDist(R * 2)}</b> de diamètre` + (d != null ? `, dont le centre est à <b>${fmtDist(d)}</b> de toi.` : '.') +
-    '<br>Touché pour de vrai ? Valide la capture.';
+  const d = s && S.gps.pos ? dist(S.gps.pos, s) : null;
+  $('#shInfo').innerHTML = s
+    ? `Position relevée il y a <b>${fmtClock(now() - s.ts)}</b>` + (d != null ? `, à <b>${fmtDist(d)}</b> de toi.` : '.') + '<br>Touché·e pour de vrai ? Valide la capture.'
+    : 'Touché·e pour de vrai ? Valide la capture.';
   disarm();
   $('#sheet').classList.add('on');
 }
@@ -1042,6 +1145,7 @@ function show(id){ for (const s of document.querySelectorAll('.screen')) s.class
 function render(){
   renderBanners();
   if (!S.joined){ show('home'); renderHome(); return; }
+  syncSubs();
   const ph = phase();
   if (ph !== S.lastPhase) onPhase(ph, S.lastPhase);
   if (ph === 'lobby'){ show('lobby'); renderLobby(); }
@@ -1051,14 +1155,14 @@ function render(){
 }
 function onPhase(ph, prev){
   S.lastPhase = ph;
-  if (ph === 'countdown'){ S.walked = 0; S.lastWalkPos = null; S.inDanger = false; vibrate(120); }
+  if (ph === 'countdown'){ S.walked = 0; S.lastWalkPos = null; S.inDanger = false; S.outSince = null; pubMe(); vibrate(120); }
   if (ph === 'playing'){
     show('game');
     if (initMap()){ resetMap(); setTimeout(() => { M.map.invalidateSize(); drawMap(); }, 60); }
     if (prev === 'countdown') vibrate([200, 80, 200]);
   }
-  if (ph === 'ended'){ closeSheet(); vibrate([150, 80, 150, 80, 400]); }
-  if (ph === 'lobby' && prev && prev !== 'lobby'){ S.myCircle = null; }
+  if (ph === 'ended'){ closeSheet(); S.outSince = null; vibrate([150, 80, 150, 80, 400]); }
+  if (ph === 'lobby' && prev && prev !== 'lobby') pubMe();
 }
 
 function renderHome(){
@@ -1068,12 +1172,11 @@ function renderHome(){
 }
 
 function renderLobby(){
-  const r = S.room, ros = roster(), host = isHost();
+  const r = S.room, ros = roster(), host = isHost(), st = r.settings;
   $('#lobbyPin').textContent = S.pin;
   const nameIn = $('#nameIn');
   if (document.activeElement !== nameIn && nameIn.value !== (S.me.name || '')) nameIn.value = S.me.name || '';
 
-  // couleurs
   const cw = $('#colors');
   if (!cw.children.length) cw.innerHTML = CFG.COLORS.map(c => `<button class="sw" data-c="${c}" style="background:${c}" aria-label="Couleur"></button>`).join('');
   for (const b of cw.children){
@@ -1082,39 +1185,44 @@ function renderLobby(){
     b.classList.toggle('taken', !!owner && owner.id !== MY_ID);
   }
 
-  // joueurs
-  const pick = host && r.settings.hunterMode === 'pick';
+  const pick = host && st.hunterMode === 'pick';
   $('#pcount').textContent = ros.length + '/' + CFG.MAX;
   $('#plist').innerHTML = ros.map(p => {
     const ready = isReady(p, ros), me = p.id === MY_ID;
     const gps = p.gps === 'ok' ? '<span class="bdg ok">GPS ✓</span>' : p.gps === 'weak' ? '<span class="bdg warn">GPS ~</span>' : '<span class="bdg ko">GPS ✕</span>';
+    const far = !me && p.pos && gpsFresh() ? `<span class="bdg">${fmtDist(dist(S.gps.pos, p.pos))}</span>` : '';
     const off = !online(p) ? '<span class="bdg warn">hors ligne</span>' : '';
-    const hunt = r.settings.hunterMode === 'pick' && r.settings.hunterPick === p.id ? '<span class="bdg hunt">Chasseur</span>' : '';
+    const hunt = st.hunterMode === 'pick' && st.hunterPick === p.id ? '<span class="bdg hunt">Chasseur</span>' : '';
     const conflict = p.color && !ready && p.name ? ' <em>· couleur prise</em>' : '';
     const name = p.name && p.name.trim() ? esc(p.name) + (me ? ' <em>(toi)</em>' : '') + conflict : `<em>${me ? 'toi · ' : ''}choisit son pseudo…</em>`;
     return `<li class="${pick ? 'pickable' : ''}" data-id="${p.id}">
       <span class="dot ${ready ? '' : 'empty'}" style="${ready ? 'background:' + p.color : ''}"></span>
       <span class="pname">${p.id === r.host ? '👑 ' : ''}${name}</span>
-      <span class="badges">${hunt}${off}${gps}</span></li>`;
+      <span class="badges">${hunt}${off}${far}${gps}</span></li>`;
   }).join('');
   $('#pickHint').classList.toggle('hidden', !pick);
 
-  const st = r.settings;
-  const settingsTxt = `${st.duration} min · avance ${st.head ? (st.head < 60 ? st.head + ' s' : st.head / 60 + ' min') : 'aucune'} · chasseur ${st.hunterMode === 'pick' ? 'désigné' : 'aléatoire'}${st.allies ? ' · alliés visibles' : ''}`;
+  const speed = shrinkSpeed(st);
+  const settingsTxt = `${st.duration} min · zone ${fmtArea(st.area)} · position au chasseur toutes les ${fmtSec(st.ping)} · avance ${st.head ? fmtSec(st.head) : 'aucune'} · chasseur ${st.hunterMode === 'pick' ? 'désigné' : 'aléatoire'}`;
   $('#hostPanel').classList.toggle('hidden', !host);
   $('#guestPanel').classList.toggle('hidden', host);
   if (host){
-    const dIn = $('#durIn');
+    const dIn = $('#durIn'), aIn = $('#areaIn');
     if (document.activeElement !== dIn) dIn.value = st.duration;
+    if (document.activeElement !== aIn) aIn.value = CFG.AREAS.indexOf(st.area);
     $('#durOut').textContent = (document.activeElement === dIn ? dIn.value : st.duration) + ' min';
-    for (const b of $('#headSeg').children){ b.classList.toggle('on', +b.dataset.v === st.head); b.disabled = +b.dataset.v * 1000 >= st.duration * 60000 - 60000 && +b.dataset.v > 0; }
+    $('#areaOut').textContent = fmtArea(document.activeElement === aIn ? CFG.AREAS[+aIn.value] : st.area);
+    const zi = $('#zoneInfo');
+    zi.innerHTML = `Cercle de ${fmtDist(zoneR0(st.area) * 2)} de diamètre au départ, 100 m² (${Math.round(R_END * 2)} m) à 1 min de la fin.<br>` +
+      `Le bord avance de <b>~${Math.round(speed)} m/min</b>` + (speed > 90 ? ' : il faudra courir. Réduis la zone ou allonge la partie.' : speed > 60 ? ' : marche rapide.' : ' : rythme de marche.');
+    zi.classList.toggle('fast', speed > 90);
+    for (const b of $('#pingSeg').children) b.classList.toggle('on', +b.dataset.v === st.ping);
+    for (const b of $('#headSeg').children) b.classList.toggle('on', +b.dataset.v === st.head);
     for (const b of $('#huntSeg').children) b.classList.toggle('on', b.dataset.v === st.hunterMode);
-    $('#alliesSw').classList.toggle('on', !!st.allies);
     const notReady = ros.filter(p => !isReady(p, ros)).length;
-    const can = ros.length >= CFG.MIN && !notReady;
-    $('#btnStart').disabled = !can;
+    $('#btnStart').disabled = !(ros.length >= CFG.MIN && !notReady);
     $('#startHint').textContent = ros.length < CFG.MIN ? 'En attente d\'au moins un autre joueur… Partage le code !'
-      : notReady ? `${notReady} joueur${notReady > 1 ? 's' : ''} sans pseudo ou sans couleur.` : `${ros.length} joueurs prêts.`;
+      : notReady ? `${notReady} joueur${notReady > 1 ? 's' : ''} sans pseudo ou sans couleur.` : `${ros.length} joueurs prêts. La zone sera centrée sur le groupe.`;
   } else {
     const meReady = isReady(ros.find(p => p.id === MY_ID), ros);
     $('#guestPanel').innerHTML = (meReady ? '<b>Tu es prêt·e.</b><br>' : 'Choisis ton pseudo et ta couleur.<br>') +
@@ -1123,88 +1231,95 @@ function renderLobby(){
 }
 
 function renderReveal(){
-  const r = S.room, hunter = isHunter(), left = r.startAt - now();
+  const r = S.room, hunter = isHunter(), st = r.settings;
   const el = $('#reveal');
   el.classList.toggle('hunter', hunter); el.classList.toggle('evader', !hunter);
   $('#rName').textContent = hunter ? 'LE CHASSEUR' : 'ÉVADÉ·E';
   $('#rName').style.color = hunter ? HUNTER_COLOR : 'var(--green)';
-  const head = r.settings.head;
-  const headTxt = head ? (head < 60 ? head + ' s' : head / 60 + ' min') : '';
+  const n = evaders().length;
   $('#rDesc').innerHTML = hunter
-    ? `Attrape les ${evaders().length} évadé${evaders().length > 1 ? 's' : ''} avant la fin du temps.${head ? ` Tu restes aveugle pendant <b>${headTxt}</b>.` : ''} Touche un cercle sur la carte pour valider une capture.`
-    : `Ne te fais pas attraper par <b>${esc(pInfo(r.hunter).name)}</b> pendant ${r.settings.duration} min.${head ? ` Tu as <b>${headTxt}</b> d'avance : file !` : ''}`;
-  $('#rCd').textContent = Math.max(1, Math.ceil(left / 1000));
+    ? `Attrape les ${n} évadé${n > 1 ? 's' : ''} avant la fin. Tu reçois leur position toutes les <b>${fmtSec(st.ping)}</b>.${st.head ? ` Tu restes aveugle pendant <b>${fmtSec(st.head)}</b>.` : ''} Ne sors pas de la zone !`
+    : `Échappe à <b>${esc(pInfo(r.hunter).name)}</b> pendant ${st.duration} min. Tu le vois en direct, lui te voit toutes les ${fmtSec(st.ping)}.${st.head ? ` <b>${fmtSec(st.head)}</b> d'avance : file !` : ''} Ne sors pas de la zone !`;
+  $('#rCd').textContent = Math.max(1, Math.ceil((r.startAt - now()) / 1000));
 }
 
 function renderGame(){
-  const r = S.room, t = now(), hunter = isHunter(), left = r.endAt - t, blind = blindLeft();
+  const r = S.room, t = now(), hunter = isHunter(), left = r.endAt - t, blind = blindLeft(), R = zoneR(t);
   const timer = $('#timer');
   timer.textContent = fmtClock(left);
   timer.classList.toggle('low', left < 60000);
-  $('#diam').textContent = 'Ø ' + fmtDist(radiusAt(t) * 2);
+  if (!r.zone) return;
+  const toEdge = S.gps.pos ? R - dist(S.gps.pos, r.zone) : null;
+  $('#diam').textContent = 'Zone Ø ' + fmtDist(R * 2) + (toEdge != null && toEdge > 0 ? ' · bord à ' + fmtDist(toEdge) : '');
+  const out = isOut(MY_ID);
   const tag = $('#roleTag');
-  tag.textContent = hunter ? 'Chasseur' : (isOut(MY_ID) ? 'Attrapé·e' : 'Évadé·e');
+  tag.textContent = hunter ? 'Chasseur' : (out ? 'Éliminé·e' : 'Évadé·e');
   tag.className = 'roletag ' + (hunter ? 'hunter' : 'evader');
 
-  // pastilles des joueurs
+  const np = nextPingIn(), pl = $('#pingLine');
+  pl.textContent = hunter ? `Nouvelles positions dans ${fmtClock(np)}` : (out ? '' : `Ta position part au chasseur dans ${fmtClock(np)}`);
+  pl.classList.toggle('soon', np < 10000);
+
   $('#chips').innerHTML = players().map(p => {
-    const out = isOut(p.id), off = !online(S.prof[p.id]);
+    const o = isOut(p.id), off = !online(S.prof[p.id]);
     const col = p.id === r.hunter ? HUNTER_COLOR : p.color;
-    return `<span class="chip ${out ? 'out' : ''} ${p.id === r.hunter ? 'hunt' : ''} ${off && !out ? 'off' : ''}"><span class="d" style="background:${col}"></span>${esc(p.name)}</span>`;
+    return `<span class="chip ${o ? 'out' : ''} ${p.id === r.hunter ? 'hunt' : ''} ${off && !o ? 'off' : ''}"><span class="d" style="background:${col}"></span>${esc(p.name)}</span>`;
   }).join('');
 
-  // phase d'avance
   $('#blindOv').classList.toggle('hidden', !(hunter && blind > 0));
   if (hunter && blind > 0) $('#blindCd').textContent = fmtClock(blind);
-  $('#headBanner').classList.toggle('hidden', !(!hunter && blind > 0));
+  $('#headBanner').classList.toggle('hidden', !(!hunter && blind > 0 && !S.outSince));
   if (!hunter && blind > 0) $('#headBanner').textContent = `Le chasseur est aveugle encore ${fmtClock(blind)} — file !`;
-  $('#caughtBar').classList.toggle('hidden', !(!hunter && isOut(MY_ID)));
+  $('#caughtBar').classList.toggle('hidden', !(!hunter && out));
+  if (out) $('#caughtBar').textContent = out === 'zone' ? 'Sorti·e de la zone : tu es éliminé·e. Tu restes en spectateur.' : 'Tu as été attrapé·e. Tu restes en spectateur.';
+
+  // alerte hors zone
+  const ob = $('#outBar');
+  ob.classList.toggle('hidden', !S.outSince);
+  if (S.outSince && S.gps.pos){
+    $('#outCd').textContent = fmtClock(CFG.GRACE_OUT - (Date.now() - S.outSince));
+    $('#outTxt').textContent = `Le centre est ${cardinal(bearing(S.gps.pos, r.zone))}, à ${fmtDist(dist(S.gps.pos, r.zone))}`;
+  }
 
   renderCompass();
   drawMap();
-  if (S.sheetId && (isOut(S.sheetId) || !circleOf(S.sheetId))) closeSheet();
+  if (S.sheetId && (isOut(S.sheetId) || !snapOf(S.sheetId))) closeSheet();
 }
 
 function compassTargets(){
-  const r = S.room;
+  const r = S.room, t = now();
   if (isHunter()){
     if (blindLeft() > 0) return [];
-    return evaders().filter(p => !isOut(p.id) && circleOf(p.id)).map(p => ({id: p.id, name: p.name, c: circleOf(p.id), color: p.color}));
+    return evaders().filter(p => !isOut(p.id) && snapOf(p.id))
+      .map(p => ({id: p.id, name: p.name, c: snapOf(p.id), color: p.color, sub: 'relevé il y a ' + fmtClock(t - snapOf(p.id).ts)}));
   }
-  const c = circleOf(r.hunter);
-  return c ? [{id: r.hunter, name: 'Chasseur · ' + pInfo(r.hunter).name, c, color: HUNTER_COLOR}] : [];
+  const l = liveOf(r.hunter);
+  return l ? [{id: r.hunter, name: 'Chasseur · ' + pInfo(r.hunter).name, c: l, color: HUNTER_COLOR, sub: 'en direct'}] : [];
 }
 function renderCompass(){
-  const me = S.gps.pos, R = radiusAt(now()), hunter = isHunter();
-  const tg = compassTargets();
-  const el = $('#compass');
+  const me = S.gps.pos, hunter = isHunter(), tg = compassTargets(), el = $('#compass');
   let target = null;
   if (me && tg.length){
     tg.forEach(x => x.d = dist(me, x.c));
-    target = tg.find(x => x.id === S.compassPick) || tg.sort((a, b) => a.d - b.d)[0];
+    tg.sort((a, b) => a.d - b.d);
+    target = tg.find(x => x.id === S.compassPick) || tg[0];
   }
   const head = S.gps.heading;
   $('#dialN').style.display = head == null ? '' : 'none';
   let danger = false;
   if (!me){
-    $('#cT').textContent = 'Position inconnue'; $('#cD').textContent = '—'; $('#cS').textContent = gpsText().short;
+    $('#cT').textContent = 'Position inconnue'; $('#cD').textContent = '—'; $('#cS').textContent = gpsText() ? gpsText().short : '';
   } else if (!target){
-    $('#cT').textContent = hunter ? (blindLeft() > 0 ? 'En attente…' : 'Aucune cible visible') : 'Chasseur introuvable';
-    $('#cD').textContent = '—'; $('#cS').textContent = hunter ? 'Les cercles apparaissent quand les évadés ont du GPS' : 'Son cercle apparaîtra dès qu\'il aura du GPS';
+    $('#cT').textContent = hunter ? (blindLeft() > 0 ? 'En attente…' : 'Aucune position reçue') : 'Chasseur introuvable';
+    $('#cD').textContent = '—';
+    $('#cS').textContent = hunter ? 'Les positions arrivent au prochain relevé' : 'Sa position apparaîtra dès qu\'il aura du GPS';
   } else {
-    const brg = bearing(me, target.c);
-    $('#arrow').style.transform = `rotate(${(brg - (head || 0) + 360) % 360}deg)`;
+    $('#arrow').style.transform = `rotate(${(bearing(me, target.c) - (head || 0) + 360) % 360}deg)`;
     $('#arrow').querySelector('path').setAttribute('fill', target.color);
     $('#cT').textContent = target.name + (hunter && tg.length > 1 ? '  ⇄' : '');
-    const edge = target.d - R;
-    if (hunter){
-      $('#cD').textContent = fmtDist(target.d);
-      $('#cS').textContent = edge > 0 ? `centre du cercle · bord à ${fmtDist(edge)}` : 'tu es dans son cercle !';
-    } else {
-      danger = !isOut(MY_ID) && target.d <= R;
-      $('#cD').textContent = danger ? 'DANGER' : fmtDist(edge);
-      $('#cS').textContent = danger ? 'Tu es dans la zone du chasseur' : 'jusqu\'à la zone du chasseur';
-    }
+    danger = !hunter && !isOut(MY_ID) && target.d <= CFG.DANGER;
+    $('#cD').textContent = fmtDist(target.d);
+    $('#cS').textContent = danger ? 'Il est tout proche !' : target.sub;
     if (head == null) $('#cS').textContent += ' · flèche : nord en haut';
   }
   el.classList.toggle('danger', danger);
@@ -1221,31 +1336,32 @@ function renderEnd(){
   v.textContent = win ? 'VICTOIRE' : 'DÉFAITE'; v.className = 'verdict ' + (win ? 'win' : 'lose');
   const survivors = evaders().filter(p => !isOut(p.id)).map(p => esc(p.name));
   const list = a => a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + ' et ' + a[a.length - 1];
-  const dur = fmtClock(res.at - r.startAt);
+  const dur = fmtClock(res.at - r.startAt), myOut = isOut(MY_ID);
   let sub;
   if (res.reason === 'hunter-left') sub = hunter ? 'Tu as abandonné la traque.' : `${esc(hName)} a abandonné : les évadés gagnent !`;
-  else if (res.winner === 'hunter') sub = hunter ? `Tu as attrapé tout le monde en <b>${dur}</b>.` : `${esc(hName)} a attrapé tout le monde en <b>${dur}</b>.`;
+  else if (res.reason === 'hunter-zone') sub = hunter ? 'Tu es sorti·e de la zone : les évadés gagnent.' : `${esc(hName)} est sorti·e de la zone : les évadés gagnent !`;
+  else if (res.winner === 'hunter') sub = hunter ? `Plus aucun évadé en jeu après <b>${dur}</b>.` : `${esc(hName)} a gagné en <b>${dur}</b>.`;
   else if (hunter) sub = `${list(survivors)} ${survivors.length > 1 ? 't\'ont échappé' : 't\'a échappé'} jusqu'au bout.`;
-  else if (isOut(MY_ID)) sub = `Tu as été attrapé·e, mais ${list(survivors)} ${survivors.length > 1 ? 'ont' : 'a'} tenu jusqu'au bout : ton équipe gagne !`;
+  else if (myOut) sub = `Tu es éliminé·e, mais ${list(survivors)} ${survivors.length > 1 ? 'ont' : 'a'} tenu jusqu'au bout : ton équipe gagne !`;
   else sub = `Tu as tenu les <b>${r.settings.duration} minutes</b>. Bravo !`;
   $('#vsub').innerHTML = sub;
 
   const ev = [{t: 0, txt: `Départ · <b>${esc(hName)}</b> chasse`}];
-  for (const p of evaders()){
-    const at = caughtAt(p.id);
-    if (at != null) ev.push({t: at - r.startAt, txt: `<b>${esc(p.name)}</b> attrapé·e`});
-    else if (leftThisRound(p.id)) ev.push({t: (S.prof[p.id].ts || r.startAt) - r.startAt, txt: `<b>${esc(p.name)}</b> abandonne`});
+  for (const p of players()){
+    const o = isOut(p.id); if (!o) continue;
+    const at = o === 'left' ? (S.prof[p.id].ts || r.startAt) : outAt(p.id);
+    ev.push({t: at - r.startAt, txt: `<b>${esc(p.name)}</b> ${o === 'zone' ? 'sorti·e de la zone' : o === 'left' ? 'abandonne' : 'attrapé·e'}`});
   }
   ev.push({t: res.at - r.startAt, txt: res.winner === 'hunter' ? 'Victoire du chasseur' : 'Victoire des évadés'});
   ev.sort((a, b) => a.t - b.t);
   $('#timeline').innerHTML = ev.map(e => `<li><span class="tm">${fmtClock(Math.max(0, e.t))}</span><span>${e.txt}</span></li>`).join('');
 
-  const myAt = caughtAt(MY_ID);
-  const caughtByMe = hunter ? evaders().filter(p => caughtAt(p.id) != null).length : null;
+  const myAt = outAt(MY_ID);
+  const caught = evaders().filter(p => isOut(p.id) === 'caught').length;
   $('#mystats').innerHTML =
     `<div class="stat"><b>${fmtDist(S.walked)}</b><span>parcourus</span></div>` +
-    (hunter ? `<div class="stat"><b>${caughtByMe}/${evaders().length}</b><span>captures</span></div>`
-            : `<div class="stat"><b>${fmtClock((myAt ?? res.at) - r.startAt)}</b><span>${myAt ? 'avant capture' : 'de survie'}</span></div>`);
+    (hunter ? `<div class="stat"><b>${caught}/${evaders().length}</b><span>captures</span></div>`
+            : `<div class="stat"><b>${fmtClock((myAt ?? res.at) - r.startAt)}</b><span>${myAt ? 'avant élimination' : 'de survie'}</span></div>`);
 
   $('#btnReplay').classList.toggle('hidden', !isHost());
   $('#replayWait').classList.toggle('hidden', isHost());
@@ -1254,7 +1370,7 @@ function renderEnd(){
 /* ---------- bandeaux GPS / réseau ---------- */
 function gpsText(){ const t = gpsText0(); if (t) t.st = S.gps.status; return t; }
 function gpsText0(){
-  const g = S.gps, ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua);
+  const g = S.gps, ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
   const stale = g.pos && !TEST && Date.now() - g.lastFix > CFG.STALE_GPS;
   if (g.status === 'denied') return {lvl: 'err', short: 'localisation refusée', txt: 'Localisation refusée. ' + (ios
       ? 'iPhone : Réglages › Confidentialité › Service de localisation › Safari › « Lorsque l\'app est active » + « Position exacte », puis recharge.'
@@ -1270,12 +1386,11 @@ function gpsText0(){
   return null;
 }
 function renderBanners(){
-  const out = [];
-  const g = gpsText();
-  const inGame = S.joined && ['playing', 'countdown'].includes(phase());
-  if (g && (S.joined ? !(inGame && g.st === 'weak') : g.st !== 'idle')) out.push(g);
+  const out = [], g = gpsText();
+  const playing = S.joined && ['playing', 'countdown'].includes(phase());
+  if (g && (S.joined ? !(playing && g.st === 'weak') : g.st !== 'idle')) out.push(g);
   if (S.joined && S.bus && S.bus.state !== 'on') out.push({lvl: 'err', txt: 'Connexion au serveur perdue — reconnexion en cours…'});
-  const html = out.map((b, i) => `<div class="banner ${b.lvl}">${b.txt}${b.act ? ` <button data-act="${b.act}">${b.act}</button>` : ''}</div>`).join('');
+  const html = out.map(b => `<div class="banner ${b.lvl}">${b.txt}${b.act ? ` <button data-act="${b.act}">${b.act}</button>` : ''}</div>`).join('');
   const el = $('#banners');
   if (el.dataset.h !== html){ el.innerHTML = html; el.dataset.h = html; }
 }
@@ -1318,15 +1433,15 @@ function rules(){
   const m = modal(`<h2>Comment on joue</h2>
   <ul>
     <li>Le créateur lance une partie et partage le <b>code à 4 chiffres</b> (2 à 6 joueurs).</li>
-    <li>Chacun choisit un pseudo et une couleur, puis le créateur règle la durée (5 à 60 min) et désigne le chasseur — ou laisse le hasard choisir.</li>
-    <li>Chaque joueur apparaît sur la carte des autres sous forme d'un <b>cercle</b> : il est quelque part dedans, personne ne sait où.</li>
-    <li>Les cercles font <b>300 m</b> au départ et rétrécissent jusqu'à <b>10 m</b> à une minute de la fin.</li>
-    <li>Le <b>chasseur</b> voit les cercles des évadés. Les <b>évadés</b> voient celui du chasseur. Chacun voit aussi son propre point exact.</li>
-    <li>Quand le chasseur touche quelqu'un pour de vrai, il touche son cercle sur la carte et valide <b>Attraper</b>.</li>
-    <li>Tout le monde attrapé : le chasseur gagne. Un seul évadé tient jusqu'à la fin : les évadés gagnent.</li>
+    <li>Chacun choisit un pseudo et une couleur. Le créateur règle la durée, la taille de la zone, le rythme des positions, et désigne le chasseur — ou laisse le hasard choisir.</li>
+    <li>Une <b>zone</b> se dessine autour du groupe (jusqu'à 10 km²) et se <b>resserre</b> jusqu'à 100 m² à une minute de la fin.</li>
+    <li><b>Sortir de la zone plus de 10 secondes = éliminé·e</b>, chasseur compris.</li>
+    <li>Les <b>évadés</b> voient le chasseur et leurs alliés <b>en direct</b>.</li>
+    <li>Le <b>chasseur</b> ne reçoit la position des évadés que toutes les 2 minutes (réglable) : entre deux relevés, il traque des positions figées.</li>
+    <li>Quand le chasseur touche quelqu'un pour de vrai, il touche son point sur la carte et valide <b>Attraper</b>.</li>
+    <li>Plus aucun évadé en jeu : le chasseur gagne. Un seul évadé tient jusqu'à la fin : les évadés gagnent.</li>
   </ul>
   <p><b>Conseils :</b> garde l'écran allumé et la page ouverte (le GPS s'arrête sinon), joue en extérieur, et pense à la batterie.</p>
-  <p style="font-size:13px;color:var(--mute)">Ta position exacte reste sur ton téléphone : seul ton cercle est envoyé.</p>
   <div class="acts"><button class="btn primary">Compris</button></div>`);
   m.querySelector('button').onclick = () => m.remove();
 }
@@ -1358,14 +1473,12 @@ $('#plist').addEventListener('click', e => {
   pubRoom({settings: {...S.room.settings, hunterPick: li.dataset.id}});
 });
 $('#durIn').addEventListener('input', e => { $('#durOut').textContent = e.target.value + ' min'; });
-$('#durIn').addEventListener('change', e => {
-  const duration = +e.target.value; let head = S.room.settings.head;
-  if (head * 1000 >= duration * 60000 - 60000) head = 0;
-  pubRoom({settings: {...S.room.settings, duration, head}});
-});
+$('#durIn').addEventListener('change', e => pubRoom({settings: {...S.room.settings, duration: +e.target.value}}));
+$('#areaIn').addEventListener('input', e => { $('#areaOut').textContent = fmtArea(CFG.AREAS[+e.target.value]); });
+$('#areaIn').addEventListener('change', e => pubRoom({settings: {...S.room.settings, area: CFG.AREAS[+e.target.value]}}));
+$('#pingSeg').addEventListener('click', e => { const v = e.target.dataset.v; if (v != null) pubRoom({settings: {...S.room.settings, ping: +v}}); });
 $('#headSeg').addEventListener('click', e => { const v = e.target.dataset.v; if (v != null) pubRoom({settings: {...S.room.settings, head: +v}}); });
 $('#huntSeg').addEventListener('click', e => { const v = e.target.dataset.v; if (v) pubRoom({settings: {...S.room.settings, hunterMode: v}}); });
-$('#alliesSw').onclick = () => pubRoom({settings: {...S.room.settings, allies: !S.room.settings.allies}});
 $('#btnStart').onclick = startGame;
 $('#btnShare').onclick = async () => {
   const url = location.origin + location.pathname + '?pin=' + S.pin + (TEST ? '&test' : '');
@@ -1383,6 +1496,7 @@ $('#btnMenu').onclick = () => {
   const m = modal(`<h2>Menu</h2>
     <div class="acts" style="flex-direction:column">
       <button class="btn" data-a="rules">Règles</button>
+      <button class="btn" data-a="zone">Voir toute la zone</button>
       <button class="btn" data-a="compass">Activer la boussole</button>
       <button class="btn ghost" data-a="quit" style="color:var(--red2)">Quitter la partie</button>
       <button class="btn ghost" data-a="close">Fermer</button>
@@ -1391,6 +1505,7 @@ $('#btnMenu').onclick = () => {
     const a = e.target.dataset.a; if (!a) return;
     m.remove();
     if (a === 'rules') rules();
+    if (a === 'zone' && M.map) fitZone();
     if (a === 'compass'){ compassStarted = false; startCompass().then(() => setTimeout(() => toast(S.gps.heading == null ? 'Boussole non disponible sur cet appareil' : 'Boussole activée'), 800)); }
     if (a === 'quit') leaveGame();
   };
@@ -1414,27 +1529,25 @@ $('#btnCatch').onclick = () => {
 $('#btnSheetClose').onclick = closeSheet;
 
 /* =====================================================================
-   BOUCLE (1 s) : chrono, cercle, présence
+   BOUCLE (1 s)
    ===================================================================== */
 setInterval(() => {
-  if (!S.joined || !S.room || !S.bus) { renderBanners(); return; }
+  if (!S.joined || !S.room || !S.bus){ renderBanners(); return; }
   if (TEST && S.gps.pos) S.gps.lastFix = Date.now();
   const ph = phase();
-  if (ph === 'countdown' || ph === 'playing') updateMyCircle();
+  if (ph === 'countdown' || ph === 'playing'){ pubLive(); }
+  if (ph === 'playing'){ pubSnap(); checkZone(); }
   if (Date.now() - S.lastHb > CFG.HB) pubMe();
   if (isHost() && ph === 'ended' && S.room.status === 'playing') pubRoom({status: 'ended', result: result()});
   render();
 }, 1000);
 
-/* ---------- démarrage ---------- */
 (function boot(){
   if (TEST){ const f = document.createElement('div'); f.className = 'testflag'; f.textContent = 'MODE TEST · touche la carte pour bouger'; document.body.appendChild(f); }
   const pin = Q.get('pin');
   if (pin && /^\d{4}$/.test(pin)) $('#pinIn').value = pin;
-  // Si la permission est déjà accordée, on lance le GPS tout de suite.
   if (navigator.permissions && navigator.permissions.query)
     navigator.permissions.query({name: 'geolocation'}).then(p => { if (p.state === 'granted') startGPS(); else if (p.state === 'denied'){ S.gps.status = 'denied'; render(); } }).catch(() => {});
-  LIBS.leaflet.then(ok => { if (!ok) console.warn('Leaflet indisponible : mode boussole seule'); });
   render();
 })();
 </script>
