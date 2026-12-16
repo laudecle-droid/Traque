@@ -9,6 +9,11 @@
 <meta name="description" content="Traque — jeu de poursuite grandeur nature, avec cercles de position et boussole.">
 <title>Traque — poursuite grandeur nature</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c0f14'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23ff3b30' stroke-width='4' stroke-dasharray='6 5'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23ff3b30'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Traque">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <style>
 :root{
@@ -186,6 +191,27 @@ path.hunter-zone{animation:hz 1.6s ease-in-out infinite}
 .zoneinfo{font-size:13px;color:var(--mute);line-height:1.5;margin:-2px 0 14px}
 .zoneinfo.fast{color:var(--amber)}
 
+/* ---------- paramètres, installation, QR ---------- */
+.gear{position:fixed;top:calc(var(--safe-t) + 12px);right:14px;z-index:50;width:46px;height:46px;border-radius:14px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--txt)}
+.gear svg{width:24px;height:24px}
+.installbar{display:flex;align-items:center;gap:12px;border-color:#3a4252}
+.installbar img{width:44px;height:44px;border-radius:11px;flex:none}
+.installbar div{flex:1;font-size:14px;line-height:1.4;color:#c9d0dc}.installbar b{color:var(--txt)}
+.installbar .btn{width:auto;min-height:40px;padding:0 14px;font-size:14px}
+.installbar .later{background:none;color:var(--mute);font-size:13px;padding:6px;text-decoration:underline}
+.sethead{display:flex;align-items:center;gap:12px;margin:4px 0 6px}
+.sethead h2{margin:0;font-size:26px}
+.back{width:44px;height:44px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:22px;display:flex;align-items:center;justify-content:center}
+.appcard{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.appcard img{width:64px;height:64px;border-radius:16px}
+.appcard b{font-size:18px}.appcard small{display:block;color:var(--mute);margin-top:2px}
+.card .btn+.btn{margin-top:10px}
+.qrwrap{background:#fff;border-radius:16px;padding:14px;margin:6px auto 14px;width:min(100%,290px)}
+.qrwrap canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.qrurl{font-size:13px;color:var(--mute);text-align:center;word-break:break-all;margin:-4px 0 12px}
+.steps{padding-left:22px}.steps li{margin:6px 0}
+.ios-share{display:inline-block;vertical-align:-3px}
+
 /* ---------- fin ---------- */
 #end .col{text-align:center}
 .verdict{font-size:58px;font-weight:900;letter-spacing:.08em;margin:30px 0 6px;line-height:1}
@@ -236,11 +262,23 @@ body:has(.sheet.on) #toasts{bottom:calc(var(--safe-b) + 290px)}
 
 <!-- ============ ACCUEIL ============ -->
 <section id="home" class="screen on">
+  <button class="gear" id="btnSettings" aria-label="Paramètres">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+  </button>
   <div class="col">
     <div class="brand">
       <div class="radar"><i></i><i></i><i></i></div>
       <h1>TRAQUE</h1>
       <p class="tag">Poursuite grandeur nature · 2 à 6 joueurs</p>
+    </div>
+
+    <div id="installBar" class="card installbar hidden">
+      <img src="icon-192.png" alt="">
+      <div><b>Installe Traque</b><br>Une icône sur ton écran d'accueil, en plein écran.</div>
+      <div style="flex:none;display:flex;flex-direction:column;align-items:center;gap:2px">
+        <button class="btn green" id="btnInstallBar">Ajouter</button>
+        <button class="later" id="btnInstallLater">Plus tard</button>
+      </div>
     </div>
 
     <div id="resumeCard" class="card resume hidden">
@@ -263,6 +301,32 @@ body:has(.sheet.on) #toasts{bottom:calc(var(--safe-b) + 290px)}
   </div>
 </section>
 
+<!-- ============ PARAMÈTRES ============ -->
+<section id="settings" class="screen">
+  <div class="col">
+    <div class="sethead"><button class="back" id="btnBack" aria-label="Retour">←</button><h2>Paramètres</h2></div>
+
+    <div class="card">
+      <h3>Application</h3>
+      <div class="appcard"><img src="icon-192.png" alt=""><div><b>Traque</b><small id="installState">Pas encore installée</small></div></div>
+      <button class="btn green" id="btnInstall">Ajouter à l'écran d'accueil</button>
+      <button class="btn" id="btnQrSite">QR code du site</button>
+    </div>
+
+    <div class="card">
+      <h3>Ton pseudo par défaut</h3>
+      <input class="field" id="defName" maxlength="14" placeholder="Ex. Renard" autocomplete="off" enterkeyhint="done">
+      <p class="hint" style="text-align:left">Proposé automatiquement quand tu rejoins une partie.</p>
+    </div>
+
+    <div class="card">
+      <h3>Aide</h3>
+      <button class="btn" id="btnRules2">Règles du jeu</button>
+      <button class="btn ghost" id="btnTestGps">Tester ma position</button>
+    </div>
+  </div>
+</section>
+
 <!-- ============ SALON ============ -->
 <section id="lobby" class="screen">
   <div class="col">
@@ -271,7 +335,7 @@ body:has(.sheet.on) #toasts{bottom:calc(var(--safe-b) + 290px)}
       <div class="pinbig" id="lobbyPin">0000</div>
       <button class="sharebtn" id="btnShare">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v14"/></svg>
-        Inviter
+        Inviter · QR code
       </button>
     </div>
 
@@ -399,6 +463,104 @@ body:has(.sheet.on) #toasts{bottom:calc(var(--safe-b) + 290px)}
 
 <script>
 'use strict';
+/* Générateur de QR code minimal (mode octets, correction M, versions 1 à 10),
+   d'après l'algorithme de référence de Nayuki (licence MIT). QR.make(texte) → matrice de booléens. */
+const QR = (function(){
+  const ECC = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26], BLK = [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5];
+  function mul(x, y){ let z = 0; for (let i = 7; i >= 0; i--){ z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z; }
+  function divisor(d){ const r = new Array(d).fill(0); r[d - 1] = 1; let root = 1;
+    for (let i = 0; i < d; i++){ for (let j = 0; j < r.length; j++){ r[j] = mul(r[j], root); if (j + 1 < r.length) r[j] ^= r[j + 1]; } root = mul(root, 2); } return r; }
+  function remainder(data, div){ const r = div.map(() => 0);
+    for (const b of data){ const f = b ^ r.shift(); r.push(0); div.forEach((c, i) => r[i] ^= mul(c, f)); } return r; }
+  function rawMods(v){ let r = (16 * v + 128) * v + 64; if (v >= 2){ const n = Math.floor(v / 7) + 2; r -= (25 * n - 10) * n - 55; if (v >= 7) r -= 36; } return r; }
+  const dataCw = v => Math.floor(rawMods(v) / 8) - ECC[v] * BLK[v];
+  function alignPos(v, size){ if (v === 1) return []; const n = Math.floor(v / 7) + 2;
+    const step = Math.ceil((v * 4 + 4) / (n * 2 - 2)) * 2; const r = [6];
+    for (let p = size - 7; r.length < n; p -= step) r.splice(1, 0, p); return r; }
+  const MASKS = [(x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, (x, y) => x % 3 === 0, (x, y) => (x + y) % 3 === 0,
+    (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0, (x, y) => x * y % 2 + x * y % 3 === 0,
+    (x, y) => (x * y % 2 + x * y % 3) % 2 === 0, (x, y) => ((x + y) % 2 + x * y % 3) % 2 === 0];
+  function penalty(M, n){
+    let p = 0, dark = 0;
+    for (let a = 0; a < n; a++){
+      let rr = 1, rc = 1;
+      for (let b = 1; b < n; b++){
+        if (M[a][b] === M[a][b - 1]){ rr++; if (rr === 5) p += 3; else if (rr > 5) p++; } else rr = 1;
+        if (M[b][a] === M[b - 1][a]){ rc++; if (rc === 5) p += 3; else if (rc > 5) p++; } else rc = 1;
+      }
+    }
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++){
+      if (M[y][x]) dark++;
+      if (x < n - 1 && y < n - 1 && M[y][x] === M[y][x + 1] && M[y][x] === M[y + 1][x] && M[y][x] === M[y + 1][x + 1]) p += 3;
+    }
+    return p + (Math.ceil(Math.abs(dark * 20 - n * n * 10) / (n * n)) - 1) * 10;
+  }
+  function make(text){
+    const bytes = [...new TextEncoder().encode(text)];
+    let v = 1;
+    for (; v <= 10; v++) if (4 + (v < 10 ? 8 : 16) + bytes.length * 8 <= dataCw(v) * 8) break;
+    if (v > 10) throw new Error('Texte trop long pour le QR code');
+    const bits = [], put = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+    put(4, 4); put(bytes.length, v < 10 ? 8 : 16); bytes.forEach(b => put(b, 8));
+    const cap = dataCw(v) * 8;
+    put(0, Math.min(4, cap - bits.length)); put(0, (8 - bits.length % 8) % 8);
+    for (let p = 0xEC; bits.length < cap; p ^= 0xEC ^ 0x11) put(p, 8);
+    const data = []; for (let i = 0; i < bits.length; i += 8){ let b = 0; for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j]; data.push(b); }
+    const nb = BLK[v], ecl = ECC[v], raw = Math.floor(rawMods(v) / 8), nShort = nb - raw % nb, shortLen = Math.floor(raw / nb);
+    const div = divisor(ecl), blocks = [];
+    for (let i = 0, k = 0; i < nb; i++){
+      const dat = data.slice(k, k + shortLen - ecl + (i < nShort ? 0 : 1)); k += dat.length;
+      const e = remainder(dat, div); if (i < nShort) dat.push(0); blocks.push(dat.concat(e));
+    }
+    const cw = [];
+    for (let i = 0; i < blocks[0].length; i++) blocks.forEach((b, j) => { if (i !== shortLen - ecl || j >= nShort) cw.push(b[i]); });
+
+    const n = v * 4 + 17;
+    const M = [...Array(n)].map(() => Array(n).fill(false)), F = [...Array(n)].map(() => Array(n).fill(false));
+    const set = (x, y, d) => { M[y][x] = d; F[y][x] = true; };
+    for (let i = 0; i < n; i++){ set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+    const finder = (cx, cy) => { for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++){
+      const d = Math.max(Math.abs(dx), Math.abs(dy)), x = cx + dx, y = cy + dy;
+      if (x >= 0 && x < n && y >= 0 && y < n) set(x, y, d !== 2 && d !== 4); } };
+    finder(3, 3); finder(n - 4, 3); finder(3, n - 4);
+    const ap = alignPos(v, n), L = ap.length;
+    for (let i = 0; i < L; i++) for (let j = 0; j < L; j++){
+      if ((i === 0 && j === 0) || (i === 0 && j === L - 1) || (i === L - 1 && j === 0)) continue;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(ap[i] + dx, ap[j] + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+    }
+    const format = mask => {
+      const d = mask; let r = d; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+      const b = ((d << 10) | r) ^ 0x5412, g = i => ((b >>> i) & 1) !== 0;
+      for (let i = 0; i <= 5; i++) set(8, i, g(i));
+      set(8, 7, g(6)); set(8, 8, g(7)); set(7, 8, g(8));
+      for (let i = 9; i < 15; i++) set(14 - i, 8, g(i));
+      for (let i = 0; i < 8; i++) set(n - 1 - i, 8, g(i));
+      for (let i = 8; i < 15; i++) set(8, n - 15 + i, g(i));
+      set(8, n - 8, true);
+    };
+    format(0);
+    if (v >= 7){
+      let r = v; for (let i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1F25);
+      const b = (v << 12) | r;
+      for (let i = 0; i < 18; i++){ const bt = ((b >>> i) & 1) !== 0, a = n - 11 + i % 3, c = Math.floor(i / 3); set(a, c, bt); set(c, a, bt); }
+    }
+    let i = 0;
+    for (let right = n - 1; right >= 1; right -= 2){
+      if (right === 6) right = 5;
+      for (let vert = 0; vert < n; vert++) for (let j = 0; j < 2; j++){
+        const x = right - j, y = ((right + 1) & 2) === 0 ? n - 1 - vert : vert;
+        if (!F[y][x] && i < cw.length * 8){ M[y][x] = ((cw[i >>> 3] >>> (7 - (i & 7))) & 1) !== 0; i++; }
+      }
+    }
+    const apply = m => { for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (!F[y][x] && MASKS[m](x, y)) M[y][x] = !M[y][x]; };
+    let best = 0, bestP = Infinity;
+    for (let m = 0; m < 8; m++){ apply(m); format(m); const p = penalty(M, n); if (p < bestP){ bestP = p; best = m; } apply(m); }
+    apply(best); format(best);
+    return M;
+  }
+  return {make};
+})();
+
 /* =====================================================================
    TRAQUE — jeu de poursuite grandeur nature (règles v2)
    - Une ZONE (cercle) se resserre : de la taille choisie (≤ 10 km²) à 100 m².
@@ -580,7 +742,7 @@ const S = {
   gps: {status: 'idle', pos: null, acc: null, lastFix: 0, heading: null, watch: null},
   lastLivePub: 0, lastLivePos: null, lastSnapIdx: -1, lastHb: 0, outSince: null,
   seenCatch: new Set(), inDanger: false, compassPick: null, lastPingSeen: -1,
-  walked: 0, lastWalkPos: null, lastPhase: null, sheetId: null, wl: null
+  walked: 0, lastWalkPos: null, lastPhase: null, sheetId: null, wl: null, view: 'home'
 };
 const now = () => Date.now() + S.offset;
 const baseOf = pin => CFG.NS + '/' + pin;
@@ -1144,7 +1306,7 @@ function show(id){ for (const s of document.querySelectorAll('.screen')) s.class
 
 function render(){
   renderBanners();
-  if (!S.joined){ show('home'); renderHome(); return; }
+  if (!S.joined){ if (S.view === 'settings'){ show('settings'); renderSettings(); } else { show('home'); renderHome(); } return; }
   syncSubs();
   const ph = phase();
   if (ph !== S.lastPhase) onPhase(ph, S.lastPhase);
@@ -1166,6 +1328,8 @@ function onPhase(ph, prev){
 }
 
 function renderHome(){
+  const later = +(localStorage.getItem('tq_install_later') || 0);
+  $('#installBar').classList.toggle('hidden', isStandalone() || Date.now() - later < 30 * 86400e3);
   const s = getSession();
   $('#resumeCard').classList.toggle('hidden', !s);
   if (s) $('#resumePin').textContent = s.pin;
@@ -1480,11 +1644,10 @@ $('#pingSeg').addEventListener('click', e => { const v = e.target.dataset.v; if 
 $('#headSeg').addEventListener('click', e => { const v = e.target.dataset.v; if (v != null) pubRoom({settings: {...S.room.settings, head: +v}}); });
 $('#huntSeg').addEventListener('click', e => { const v = e.target.dataset.v; if (v) pubRoom({settings: {...S.room.settings, hunterMode: v}}); });
 $('#btnStart').onclick = startGame;
-$('#btnShare').onclick = async () => {
-  const url = location.origin + location.pathname + '?pin=' + S.pin + (TEST ? '&test' : '');
-  const text = `Rejoins ma partie de Traque ! Code : ${S.pin}`;
-  try { if (navigator.share){ await navigator.share({title: 'Traque', text, url}); return; } } catch(e){ if (e.name === 'AbortError') return; }
-  try { await navigator.clipboard.writeText(text + '\n' + url); toast('Lien copié'); } catch(e){ toast('Code : ' + S.pin); }
+$('#btnShare').onclick = () => {
+  const url = siteUrl() + '?pin=' + S.pin + (TEST ? '&test' : '');
+  showQR({title: 'Rejoindre la partie ' + S.pin, url, text: `Rejoins ma partie de Traque ! Code : ${S.pin}`,
+    sub: 'Scanne avec l\'appareil photo : le code est rempli tout seul.', file: 'traque-partie-' + S.pin + '.png'});
 };
 $('#btnQuitLobby').onclick = leaveGame;
 $('#btnQuitEnd').onclick = leaveGame;
@@ -1527,6 +1690,86 @@ $('#btnCatch').onclick = () => {
   } else doCatch(id);
 };
 $('#btnSheetClose').onclick = closeSheet;
+
+/* =====================================================================
+   INSTALLATION (écran d'accueil) · QR CODES · PARAMÈTRES
+   ===================================================================== */
+const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let installPrompt = null;
+function isStandalone(){ return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; }
+function siteUrl(){ return location.origin + location.pathname.replace(/index\.html$/, ''); }
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; render(); });
+addEventListener('appinstalled', () => { installPrompt = null; toast('Traque est sur ton écran d\'accueil'); render(); });
+
+async function install(){
+  if (isStandalone()) return toast('Traque est déjà installée');
+  if (installPrompt){
+    installPrompt.prompt();
+    try { await installPrompt.userChoice; } catch(e){}
+    installPrompt = null; render(); return;
+  }
+  const share = '<svg class="ios-share" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4c9aff" stroke-width="2.2" stroke-linecap="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v14"/></svg>';
+  const html = IS_IOS
+    ? `<ol class="steps"><li>Ouvre ce site dans <b>Safari</b>.</li><li>Touche ${share} <b>Partager</b> en bas de l'écran.</li><li>Choisis <b>« Sur l'écran d'accueil »</b>, puis <b>Ajouter</b>.</li></ol><p style="font-size:13px;color:var(--mute)">Apple ne permet pas aux sites d'afficher un bouton d'installation direct.</p>`
+    : `<ol class="steps"><li>Ouvre le menu <b>⋮</b> du navigateur (en haut à droite dans Chrome).</li><li>Choisis <b>« Ajouter à l'écran d'accueil »</b> ou <b>« Installer l'application »</b>.</li><li>Confirme avec <b>Installer</b>.</li></ol><p style="font-size:13px;color:var(--mute)">Si le bouton direct n'est pas proposé, recharge la page une fois.</p>`;
+  alertBox('Ajouter à l\'écran d\'accueil', html);
+}
+
+function qrCanvas(text, px = 10){
+  const m = QR.make(text), n = m.length, q = 4, c = document.createElement('canvas');
+  c.width = c.height = (n + q * 2) * px;
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#0c0f14';
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (m[y][x]) g.fillRect((x + q) * px, (y + q) * px, px, px);
+  return c;
+}
+function showQR({title, url, text, sub, file}){
+  const m = modal(`<h2>${esc(title)}</h2>${sub ? `<p style="margin-top:0">${esc(sub)}</p>` : ''}<div class="qrwrap"></div><div class="qrurl">${esc(url.replace(/^https?:\/\//, ''))}</div>
+    <div class="acts" style="flex-direction:column">
+      <button class="btn green" data-a="share">${navigator.share ? 'Partager le lien' : 'Copier le lien'}</button>
+      <button class="btn" data-a="dl">Télécharger l'image</button>
+      <button class="btn ghost" data-a="close">Fermer</button>
+    </div>`);
+  const canvas = qrCanvas(url);
+  m.querySelector('.qrwrap').appendChild(canvas);
+  m.onclick = async e => {
+    const a = e.target.dataset && e.target.dataset.a;
+    if (a === 'close' || e.target === m) m.remove();
+    if (a === 'dl'){ const l = document.createElement('a'); l.download = file; l.href = canvas.toDataURL('image/png'); l.click(); }
+    if (a === 'share'){
+      try { if (navigator.share){ await navigator.share({title: 'Traque', text: text || 'Traque', url}); return; } } catch(err){ if (err.name === 'AbortError') return; }
+      try { await navigator.clipboard.writeText(url); toast('Lien copié'); } catch(err){ toast(url); }
+    }
+  };
+}
+
+function renderSettings(){
+  const st = isStandalone();
+  $('#installState').textContent = st ? 'Installée sur cet appareil ✓' : (installPrompt ? 'Prête à être installée' : 'Pas encore installée');
+  $('#btnInstall').textContent = st ? 'Déjà sur l\'écran d\'accueil' : 'Ajouter à l\'écran d\'accueil';
+  $('#btnInstall').disabled = st;
+  const d = $('#defName');
+  if (document.activeElement !== d) d.value = store.getItem('tq_name') || '';
+}
+$('#btnSettings').onclick = () => { S.view = 'settings'; render(); scrollTo(0, 0); };
+$('#btnBack').onclick = () => { S.view = 'home'; render(); };
+$('#btnInstall').onclick = install;
+$('#btnInstallBar').onclick = install;
+$('#btnInstallLater').onclick = () => { localStorage.setItem('tq_install_later', Date.now()); render(); };
+$('#btnQrSite').onclick = () => showQR({title: 'QR code de Traque', url: siteUrl(), text: 'Joue à Traque, la poursuite grandeur nature !',
+  sub: 'À faire scanner pour ouvrir le site et l\'installer.', file: 'qr-traque.png'});
+$('#btnRules2').onclick = rules;
+$('#defName').addEventListener('input', e => store.setItem('tq_name', e.target.value.replace(/\s+/g, ' ').trim().slice(0, 14)));
+$('#btnTestGps').onclick = () => {
+  ensureSensors();
+  const t0 = Date.now();
+  const tick = setInterval(() => {
+    const g = S.gps;
+    if (g.pos && gpsFresh()){ clearInterval(tick); alertBox('Position trouvée', `Précision : <b>±${Math.round(g.acc)} m</b>${g.acc > 30 ? '<br>Un peu imprécis : sors à découvert et active la « position exacte ».' : '<br>Parfait pour jouer.'}`); }
+    else if (['denied', 'unavailable', 'insecure', 'unsupported'].includes(g.status) || Date.now() - t0 > 20000){ clearInterval(tick); const t = gpsText(); alertBox('Position indisponible', t ? t.txt : 'Aucune réponse du GPS.'); }
+  }, 500);
+};
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
 
 /* =====================================================================
    BOUCLE (1 s)
