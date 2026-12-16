@@ -1,0 +1,1798 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0c0f14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="Traque — jeu de poursuite grandeur nature, avec cercles de position et boussole.">
+<title>Traque — poursuite grandeur nature</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c0f14'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23ff3b30' stroke-width='4' stroke-dasharray='6 5'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23ff3b30'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Traque">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<style>
+:root{
+  --bg:#0c0f14; --bg2:#141922; --card:#1a202b; --line:#2a3242; --txt:#eef1f6; --mute:#8b95a8;
+  --red:#ff3b30; --red2:#ff6b5e; --green:#2ee59d; --amber:#ffb020; --blue:#4c9aff;
+  --r:16px; --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overscroll-behavior:none}
+body{overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.hidden{display:none!important}
+
+/* ---------- écrans ---------- */
+.screen{position:fixed;inset:0;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.screen.on{display:block}
+.col{max-width:480px;margin:0 auto;padding:calc(var(--safe-t) + 22px) 18px calc(var(--safe-b) + 28px)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:14px 0}
+h3{margin:0 0 12px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);display:flex;justify-content:space-between;align-items:center}
+label.lbl{display:block;font-size:13px;color:var(--mute);margin:2px 0 8px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border-radius:14px;
+  background:#252d3b;font-weight:700;font-size:17px;letter-spacing:.01em;transition:transform .08s,opacity .2s}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--red);color:#fff;box-shadow:0 8px 24px -10px var(--red)}
+.btn.green{background:var(--green);color:#06281a}
+.btn.ghost{background:transparent;border:1px solid var(--line)}
+.btn[disabled]{opacity:.38;pointer-events:none}
+.link{display:block;margin:10px auto;color:var(--mute);font-size:15px;padding:10px;text-decoration:underline;text-underline-offset:3px}
+.link.danger{color:var(--red2)}
+input.field{width:100%;height:52px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);padding:0 14px;font-size:18px;outline:none}
+input.field:focus{border-color:var(--blue)}
+
+/* ---------- accueil ---------- */
+.brand{text-align:center;padding:26px 0 8px}
+.radar{width:132px;height:132px;margin:0 auto 14px;position:relative;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,59,48,.08) 0 30%,transparent 31%),repeating-radial-gradient(circle,transparent 0 21px,rgba(255,255,255,.07) 22px 23px);
+  border:1px solid rgba(255,255,255,.1);overflow:hidden}
+.radar::before{content:"";position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(from 0deg,rgba(255,59,48,.55),rgba(255,59,48,0) 70deg,transparent 360deg);animation:sweep 3.2s linear infinite}
+.radar i{position:absolute;width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:0 0 12px var(--red)}
+.radar i:nth-child(1){left:62%;top:30%}.radar i:nth-child(2){left:28%;top:58%;background:var(--blue);box-shadow:0 0 12px var(--blue)}
+.radar i:nth-child(3){left:58%;top:70%;background:var(--green);box-shadow:0 0 12px var(--green)}
+@keyframes sweep{to{transform:rotate(360deg)}}
+h1{font-size:46px;letter-spacing:.24em;margin:0 0 4px;font-weight:900;padding-left:.24em}
+.tag{color:var(--mute);margin:0}
+.pinrow{display:flex;gap:10px}
+.pinrow input{flex:1;text-align:center;letter-spacing:.45em;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;padding-left:.45em}
+.pinrow .btn{width:auto;flex:1}
+.or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px;margin:14px 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.foot{color:var(--mute);font-size:13px;text-align:center;line-height:1.5;margin-top:18px}
+.resume{display:flex;align-items:center;gap:12px;border-color:var(--amber)}
+.resume div{flex:1;font-size:15px}.resume b{font-size:20px;letter-spacing:.1em}
+.resume .btn{width:auto;padding:0 16px;min-height:44px;font-size:15px}
+
+/* ---------- salon ---------- */
+.pinhead{text-align:center;padding:4px 0 2px}
+.pinhead small{color:var(--mute);letter-spacing:.14em;text-transform:uppercase;font-size:12px}
+.pinbig{font-size:64px;font-weight:900;letter-spacing:.18em;padding-left:.18em;font-variant-numeric:tabular-nums;line-height:1.05}
+.sharebtn{margin:8px auto 0;display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:99px;border:1px solid var(--line);color:var(--txt);font-size:14px}
+.colors{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
+.sw{aspect-ratio:1;border-radius:50%;position:relative;border:3px solid transparent;transition:transform .1s}
+.sw.sel{border-color:#fff;transform:scale(1.08)}
+.sw.taken{opacity:.22;pointer-events:none}
+.sw.taken::after{content:"";position:absolute;left:50%;top:-10%;bottom:-10%;width:2px;background:#fff;transform:rotate(45deg)}
+.plist{list-style:none;margin:0;padding:0}
+.plist li{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line)}
+.plist li:last-child{border-bottom:0}
+.plist li.pickable{cursor:pointer;border-radius:10px}
+.plist li.pickable:active{background:#232b38}
+.dot{width:26px;height:26px;border-radius:50%;flex:none;border:2px solid rgba(255,255,255,.85);background:#3a4252}
+.dot.empty{background:transparent;border:2px dashed var(--mute)}
+.pname{flex:1;min-width:0;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pname em{font-style:normal;color:var(--mute);font-weight:400}
+.badges{display:flex;gap:6px;align-items:center;font-size:12px}
+.bdg{padding:3px 8px;border-radius:99px;background:#252d3b;color:var(--mute);white-space:nowrap}
+.bdg.ok{color:var(--green)}.bdg.ko{color:var(--red2)}.bdg.warn{color:var(--amber)}
+.bdg.hunt{background:var(--red);color:#fff}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 16px}
+.row:last-of-type{margin-bottom:6px}
+.row .k{font-weight:650}.row .v{color:var(--mute);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--red);height:32px;margin:0 0 10px}
+.seg{display:flex;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;padding:9px 4px;border-radius:9px;font-size:14px;color:var(--mute);font-weight:600}
+.seg button.on{background:#2c3546;color:var(--txt)}
+.switch{width:52px;height:30px;border-radius:99px;background:#2c3546;position:relative;flex:none;transition:background .2s}
+.switch::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s}
+.switch.on{background:var(--green)}.switch.on::after{left:25px}
+.hint{color:var(--mute);font-size:13px;text-align:center;margin:10px 0 0;line-height:1.45}
+.waitbox{text-align:center;color:var(--mute);line-height:1.6}
+.waitbox b{color:var(--txt)}
+.pulse-dots::after{content:"";animation:dots 1.5s steps(4) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+
+/* ---------- révélation ---------- */
+#reveal{display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}
+#reveal.on{display:flex}
+#reveal.hunter{background:radial-gradient(circle at 50% 40%,#5a0f0b,var(--bg) 70%)}
+#reveal.evader{background:radial-gradient(circle at 50% 40%,#0d3a2a,var(--bg) 70%)}
+.r-pre{color:var(--mute);letter-spacing:.3em;text-transform:uppercase;font-size:14px}
+.r-name{font-size:52px;font-weight:900;letter-spacing:.06em;margin:8px 0 14px;line-height:1}
+.r-desc{max-width:330px;color:#c9d0dc;line-height:1.5}
+.r-cd{font-size:90px;font-weight:900;margin-top:30px;font-variant-numeric:tabular-nums;opacity:.9}
+
+/* ---------- jeu ---------- */
+#game{overflow:hidden}
+#map{position:absolute;inset:0;background:#dfe3e8}
+#map.radar-mode{background-color:#f6f7f9;
+  background-image:linear-gradient(rgba(0,0,0,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.05) 1px,transparent 1px);background-size:40px 40px}
+.nomap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#f6f7f9;color:#475066;text-align:center;padding:30px}
+.hud-top{position:absolute;left:0;right:0;top:0;z-index:500;padding:calc(var(--safe-t) + 10px) 12px 0;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:8px}
+.hudcard{pointer-events:auto;background:rgba(12,15,20,.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:8px 18px;text-align:center;box-shadow:0 8px 30px -10px rgba(0,0,0,.6)}
+.timer{font-size:38px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:.03em;line-height:1.05}
+.timer.low{color:var(--red2)}
+.hsub{font-size:13px;color:var(--mute);display:flex;gap:8px;justify-content:center;align-items:center;white-space:nowrap}
+.roletag{font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:11px;padding:2px 8px;border-radius:99px}
+.roletag.hunter{background:var(--red);color:#fff}.roletag.evader{background:var(--green);color:#06281a}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;pointer-events:auto}
+.chip{display:flex;align-items:center;gap:6px;background:rgba(12,15,20,.85);border-radius:99px;padding:4px 10px 4px 5px;font-size:13px;font-weight:600;border:1px solid rgba(255,255,255,.08)}
+.chip .d{width:16px;height:16px;border-radius:50%;border:2px solid #fff}
+.chip.out{opacity:.45;text-decoration:line-through}
+.chip.hunt{border-color:var(--red)}
+.chip.off .d{animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+.hud-bot{position:absolute;left:0;right:0;bottom:0;z-index:500;padding:0 12px calc(var(--safe-b) + 12px);display:flex;align-items:flex-end;gap:10px;pointer-events:none}
+.compass{pointer-events:auto;display:flex;align-items:center;gap:12px;background:rgba(12,15,20,.9);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:10px 16px 10px 10px;flex:1;min-width:0;transition:background .3s}
+.compass.danger{background:rgba(120,12,8,.92);border-color:var(--red);animation:dangerglow 1s infinite}
+@keyframes dangerglow{50%{box-shadow:0 0 0 6px rgba(255,59,48,.25)}}
+.dial{width:64px;height:64px;flex:none;border-radius:50%;position:relative;background:radial-gradient(circle,#1d2430 55%,#283142 56%);border:1px solid rgba(255,255,255,.12)}
+.dial svg{position:absolute;inset:0;transition:transform .25s linear}
+.dial .n{position:absolute;left:50%;top:1px;transform:translateX(-50%);font-size:9px;font-weight:800;color:var(--red2)}
+.cinfo{min-width:0}
+.cinfo .t{font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cinfo .d{font-size:26px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.1}
+.cinfo .s{font-size:12px;color:var(--mute)}
+.compass.danger .s{color:#ffd2ce}
+.tools{display:flex;flex-direction:column;gap:8px;pointer-events:auto}
+.tbtn{width:52px;height:52px;border-radius:16px;background:rgba(12,15,20,.9);border:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-direction:column;gap:2px}
+.tbtn svg{width:22px;height:22px}
+.overlay{position:absolute;inset:0;z-index:600;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;gap:10px}
+.blind{background:rgba(12,15,20,.94)}
+.blind .big{font-size:72px;font-weight:900;font-variant-numeric:tabular-nums}
+.blind p{color:var(--mute);max-width:300px;line-height:1.5;margin:0}
+.banner-evader{position:absolute;top:calc(var(--safe-t) + 170px);left:50%;transform:translateX(-50%);z-index:550;background:var(--green);color:#06281a;font-weight:800;border-radius:99px;padding:8px 16px;font-size:14px;white-space:nowrap;box-shadow:0 8px 20px -8px rgba(0,0,0,.5)}
+.caughtbar{position:absolute;top:calc(var(--safe-t) + 170px);left:12px;right:12px;z-index:550;background:rgba(12,15,20,.92);border:1px solid var(--red);border-radius:14px;padding:10px 14px;text-align:center;font-weight:700}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:700;background:var(--card);border-radius:22px 22px 0 0;padding:10px 18px calc(var(--safe-b) + 18px);transform:translateY(105%);transition:transform .25s ease;box-shadow:0 -10px 40px rgba(0,0,0,.5);max-width:520px;margin:0 auto}
+.sheet.on{transform:none}
+.grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 14px}
+.sheet .who{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.sheet .who b{font-size:22px}
+.sheet .info{color:var(--mute);margin:0 0 16px;font-size:14px;line-height:1.5}
+.sheet .btn+.btn{margin-top:10px}
+.btn.armed{background:#fff;color:var(--red);animation:dangerglow .8s infinite}
+
+/* Leaflet */
+.leaflet-container{font-family:inherit}
+.ctip{background:rgba(12,15,20,.85);color:#fff;border:0;border-radius:99px;padding:3px 9px;font-weight:700;font-size:12px;box-shadow:none}
+.ctip::before{display:none}
+.ringtip{background:transparent;border:0;box-shadow:none;color:#59627a;font-size:11px;font-weight:700;padding:0}
+.ringtip::before{display:none}
+path.hunter-zone{animation:hz 1.6s ease-in-out infinite}
+@keyframes hz{50%{stroke-opacity:.35}}
+.leaflet-control-scale{margin-bottom:calc(var(--safe-b) + 92px)!important;margin-right:12px!important}
+.leaflet-control-attribution{font-size:9px!important;opacity:.7}
+.leaflet-bottom.leaflet-right{bottom:0}
+
+
+.outbar{position:absolute;top:calc(var(--safe-t) + 170px);left:12px;right:12px;z-index:560;background:var(--red);color:#fff;border-radius:14px;padding:10px 14px;text-align:center;font-weight:800;animation:dangerglow .8s infinite}
+.outbar .big{font-size:30px;font-variant-numeric:tabular-nums;line-height:1.1}
+.outbar small{display:block;font-weight:600;opacity:.9}
+.pingline{font-size:12px;color:var(--mute);margin-top:3px}
+.pingline.soon{color:var(--amber);font-weight:800}
+.zoneinfo{font-size:13px;color:var(--mute);line-height:1.5;margin:-2px 0 14px}
+.zoneinfo.fast{color:var(--amber)}
+
+/* ---------- paramètres, installation, QR ---------- */
+.gear{position:fixed;top:calc(var(--safe-t) + 12px);right:14px;z-index:50;width:46px;height:46px;border-radius:14px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--txt)}
+.gear svg{width:24px;height:24px}
+.installbar{display:flex;align-items:center;gap:12px;border-color:#3a4252}
+.installbar img{width:44px;height:44px;border-radius:11px;flex:none}
+.installbar div{flex:1;font-size:14px;line-height:1.4;color:#c9d0dc}.installbar b{color:var(--txt)}
+.installbar .btn{width:auto;min-height:40px;padding:0 14px;font-size:14px}
+.installbar .later{background:none;color:var(--mute);font-size:13px;padding:6px;text-decoration:underline}
+.sethead{display:flex;align-items:center;gap:12px;margin:4px 0 6px}
+.sethead h2{margin:0;font-size:26px}
+.back{width:44px;height:44px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:22px;display:flex;align-items:center;justify-content:center}
+.appcard{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.appcard img{width:64px;height:64px;border-radius:16px}
+.appcard b{font-size:18px}.appcard small{display:block;color:var(--mute);margin-top:2px}
+.card .btn+.btn{margin-top:10px}
+.qrwrap{background:#fff;border-radius:16px;padding:14px;margin:6px auto 14px;width:min(100%,290px)}
+.qrwrap canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.qrurl{font-size:13px;color:var(--mute);text-align:center;word-break:break-all;margin:-4px 0 12px}
+.steps{padding-left:22px}.steps li{margin:6px 0}
+.ios-share{display:inline-block;vertical-align:-3px}
+
+/* ---------- fin ---------- */
+#end .col{text-align:center}
+.verdict{font-size:58px;font-weight:900;letter-spacing:.08em;margin:30px 0 6px;line-height:1}
+.verdict.win{color:var(--green);text-shadow:0 0 40px rgba(46,229,157,.35)}
+.verdict.lose{color:var(--red2);text-shadow:0 0 40px rgba(255,59,48,.35)}
+.vsub{color:#c9d0dc;line-height:1.5;margin:0 auto;max-width:360px}
+.tl{list-style:none;margin:0;padding:0;text-align:left}
+.tl li{display:flex;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.tl li:last-child{border:0}
+.tl .tm{font-variant-numeric:tabular-nums;color:var(--mute);width:52px;flex:none;font-size:14px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--bg2);border-radius:12px;padding:12px}
+.stat b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--mute)}
+
+/* ---------- bandeaux, toasts, modales ---------- */
+#banners{position:fixed;left:0;right:0;top:0;z-index:2000;display:flex;flex-direction:column;pointer-events:none}
+.banner{pointer-events:auto;padding:calc(var(--safe-t) + 8px) 14px 9px;font-size:13.5px;line-height:1.4;display:flex;gap:10px;align-items:center;justify-content:center;text-align:center}
+.banner+.banner{padding-top:8px}
+.banner.err{background:#a3221a;color:#fff}.banner.warn{background:var(--amber);color:#2a1b00}.banner.info{background:#2c3546;color:#fff}
+.banner button{background:rgba(255,255,255,.22);padding:5px 12px;border-radius:99px;font-weight:700;font-size:13px;flex:none}
+.banner.warn button{background:rgba(0,0,0,.15)}
+#toasts{position:fixed;left:0;right:0;bottom:calc(var(--safe-b) + 110px);z-index:2100;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding:0 16px}
+.toast{pointer-events:auto;background:#fff;color:#111;border-radius:99px;padding:10px 18px;font-weight:650;font-size:15px;box-shadow:0 10px 30px -8px rgba(0,0,0,.5);display:flex;gap:12px;align-items:center;animation:tin .25s ease}
+.toast button{color:var(--red);font-weight:800}
+@keyframes tin{from{transform:translateY(12px);opacity:0}}
+body:has(.sheet.on) #toasts{bottom:calc(var(--safe-b) + 290px)}
+.modal{position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:20px}
+.modal .box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;max-width:420px;width:100%;max-height:85vh;overflow-y:auto}
+.modal h2{margin:0 0 10px;font-size:22px}
+.modal p,.modal li{color:#c9d0dc;line-height:1.55}
+.modal ul{padding-left:20px;margin:8px 0}
+.modal .acts{display:flex;gap:10px;margin-top:18px}
+.spinner{width:42px;height:42px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--red);animation:sweep 1s linear infinite;margin:0 auto 14px}
+.testflag{position:fixed;right:8px;bottom:calc(var(--safe-b) + 4px);z-index:2200;background:#7c3aed;color:#fff;font-size:10px;font-weight:800;padding:3px 8px;border-radius:99px;letter-spacing:.06em;pointer-events:none}
+
+@media (min-width:760px){
+  .col{padding-top:48px}
+  .hud-bot{max-width:620px;margin:0 auto}
+  .timer{font-size:44px}
+}
+</style>
+</head>
+<body>
+
+<div id="banners"></div>
+<div id="toasts"></div>
+
+<!-- ============ ACCUEIL ============ -->
+<section id="home" class="screen on">
+  <button class="gear" id="btnSettings" aria-label="Paramètres">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+  </button>
+  <div class="col">
+    <div class="brand">
+      <div class="radar"><i></i><i></i><i></i></div>
+      <h1>TRAQUE</h1>
+      <p class="tag">Poursuite grandeur nature · 2 à 6 joueurs</p>
+    </div>
+
+    <div id="installBar" class="card installbar hidden">
+      <img src="icon-192.png" alt="">
+      <div><b>Installe Traque</b><br>Une icône sur ton écran d'accueil, en plein écran.</div>
+      <div style="flex:none;display:flex;flex-direction:column;align-items:center;gap:2px">
+        <button class="btn green" id="btnInstallBar">Ajouter</button>
+        <button class="later" id="btnInstallLater">Plus tard</button>
+      </div>
+    </div>
+
+    <div id="resumeCard" class="card resume hidden">
+      <div>Partie en cours<br><b id="resumePin">0000</b></div>
+      <button class="btn green" id="btnResume">Reprendre</button>
+      <button class="btn ghost" id="btnForget" aria-label="Oublier cette partie">✕</button>
+    </div>
+
+    <div class="card">
+      <button class="btn primary" id="btnCreate">Créer une partie</button>
+      <div class="or">ou rejoindre avec un code</div>
+      <div class="pinrow">
+        <input class="field" id="pinIn" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="····" autocomplete="off">
+        <button class="btn" id="btnJoin">Rejoindre</button>
+      </div>
+    </div>
+
+    <button class="link" id="btnRules">Comment on joue ?</button>
+    <p class="foot">Ta position n'est envoyée qu'aux joueurs de ta partie,<br>et seulement le temps du jeu.</p>
+  </div>
+</section>
+
+<!-- ============ PARAMÈTRES ============ -->
+<section id="settings" class="screen">
+  <div class="col">
+    <div class="sethead"><button class="back" id="btnBack" aria-label="Retour">←</button><h2>Paramètres</h2></div>
+
+    <div class="card">
+      <h3>Application</h3>
+      <div class="appcard"><img src="icon-192.png" alt=""><div><b>Traque</b><small id="installState">Pas encore installée</small></div></div>
+      <button class="btn green" id="btnInstall">Ajouter à l'écran d'accueil</button>
+      <button class="btn" id="btnQrSite">QR code du site</button>
+    </div>
+
+    <div class="card">
+      <h3>Ton pseudo par défaut</h3>
+      <input class="field" id="defName" maxlength="14" placeholder="Ex. Renard" autocomplete="off" enterkeyhint="done">
+      <p class="hint" style="text-align:left">Proposé automatiquement quand tu rejoins une partie.</p>
+    </div>
+
+    <div class="card">
+      <h3>Aide</h3>
+      <button class="btn" id="btnRules2">Règles du jeu</button>
+      <button class="btn ghost" id="btnTestGps">Tester ma position</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SALON ============ -->
+<section id="lobby" class="screen">
+  <div class="col">
+    <div class="pinhead">
+      <small>Code de la partie</small>
+      <div class="pinbig" id="lobbyPin">0000</div>
+      <button class="sharebtn" id="btnShare">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v14"/></svg>
+        Inviter · QR code
+      </button>
+    </div>
+
+    <div class="card">
+      <label class="lbl" for="nameIn">Ton pseudo</label>
+      <input class="field" id="nameIn" maxlength="14" placeholder="Ex. Renard" autocomplete="off" enterkeyhint="done">
+      <label class="lbl" style="margin-top:16px">Ta couleur</label>
+      <div class="colors" id="colors"></div>
+    </div>
+
+    <div class="card">
+      <h3>Joueurs <span id="pcount">1/6</span></h3>
+      <ul class="plist" id="plist"></ul>
+      <p class="hint hidden" id="pickHint">Touche un joueur pour le désigner chasseur.</p>
+    </div>
+
+    <div class="card hidden" id="hostPanel">
+      <h3>Réglages</h3>
+      <div class="row"><span class="k">Durée</span><span class="v" id="durOut">20 min</span></div>
+      <input type="range" id="durIn" min="5" max="60" step="5" value="20">
+      <div class="row"><span class="k">Taille de la zone</span><span class="v" id="areaOut">1 km²</span></div>
+      <input type="range" id="areaIn" min="0" max="6" step="1" value="3">
+      <p class="zoneinfo" id="zoneInfo"></p>
+      <div class="row"><span class="k">Position envoyée au chasseur</span></div>
+      <div class="seg" id="pingSeg">
+        <button data-v="30">30 s</button><button data-v="60">1 min</button><button data-v="120">2 min</button><button data-v="180">3 min</button><button data-v="300">5 min</button>
+      </div>
+      <div class="row" style="margin-top:16px"><span class="k">Avance des évadés</span></div>
+      <div class="seg" id="headSeg">
+        <button data-v="0">Aucune</button><button data-v="30">30 s</button><button data-v="60">1 min</button><button data-v="120">2 min</button>
+      </div>
+      <div class="row" style="margin-top:16px"><span class="k">Chasseur</span></div>
+      <div class="seg" id="huntSeg"><button data-v="random">Aléatoire</button><button data-v="pick">Désigner</button></div>
+      <button class="btn primary" id="btnStart" style="margin-top:18px">Lancer la partie</button>
+      <p class="hint" id="startHint"></p>
+    </div>
+
+    <div class="card hidden waitbox" id="guestPanel"></div>
+
+    <button class="link danger" id="btnQuitLobby">Quitter la partie</button>
+  </div>
+</section>
+
+<!-- ============ RÉVÉLATION ============ -->
+<section id="reveal" class="screen">
+  <div class="r-pre">Tu es</div>
+  <div class="r-name" id="rName">—</div>
+  <div class="r-desc" id="rDesc"></div>
+  <div class="r-cd" id="rCd">5</div>
+</section>
+
+<!-- ============ JEU ============ -->
+<section id="game" class="screen">
+  <div id="map"></div>
+  <div class="nomap hidden" id="nomap">
+    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>
+    <b>Carte indisponible</b><span>Suis la boussole en bas de l'écran.</span>
+  </div>
+
+  <div class="hud-top">
+    <div class="hudcard">
+      <div class="timer" id="timer">--:--</div>
+      <div class="hsub"><span class="roletag" id="roleTag">—</span><span id="diam">Zone</span></div>
+      <div class="pingline" id="pingLine"></div>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <div class="banner-evader hidden" id="headBanner"></div>
+  <div class="caughtbar hidden" id="caughtBar">Tu es éliminé·e. Tu restes en spectateur.</div>
+  <div class="outbar hidden" id="outBar"><small>HORS ZONE — reviens vite !</small><div class="big" id="outCd">0:10</div><small id="outTxt"></small></div>
+
+  <div class="overlay blind hidden" id="blindOv">
+    <div class="r-pre">Les évadés s'enfuient</div>
+    <div class="big" id="blindCd">1:00</div>
+    <p>Ferme les yeux, compte, et prépare ta traque. Les premières positions arrivent à zéro.</p>
+  </div>
+
+  <div class="hud-bot">
+    <div class="compass" id="compass">
+      <div class="dial">
+        <span class="n" id="dialN">N</span>
+        <svg id="arrow" viewBox="0 0 64 64"><path d="M32 8 L42 38 L32 32 L22 38 Z" fill="#fff"/><path d="M32 56 L38 40 L32 43 L26 40 Z" fill="#5d6779"/></svg>
+      </div>
+      <div class="cinfo">
+        <div class="t" id="cT">—</div>
+        <div class="d" id="cD">—</div>
+        <div class="s" id="cS"></div>
+      </div>
+    </div>
+    <div class="tools">
+      <button class="tbtn" id="btnLayer" aria-label="Changer de fond de carte">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5"/></svg><span id="layerLbl">Plan</span>
+      </button>
+      <button class="tbtn" id="btnCenter" aria-label="Recentrer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/></svg>
+      </button>
+      <button class="tbtn" id="btnMenu" aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="sheet" id="sheet">
+    <div class="grab"></div>
+    <div class="who"><span class="dot" id="shDot"></span><b id="shName">—</b></div>
+    <p class="info" id="shInfo"></p>
+    <button class="btn primary" id="btnCatch">Attraper</button>
+    <button class="btn ghost" id="btnSheetClose">Fermer</button>
+  </div>
+</section>
+
+<!-- ============ FIN ============ -->
+<section id="end" class="screen">
+  <div class="col">
+    <div class="verdict" id="verdict">—</div>
+    <p class="vsub" id="vsub"></p>
+    <div class="card"><h3>Déroulé</h3><ul class="tl" id="timeline"></ul></div>
+    <div class="card"><h3>Ta partie</h3><div class="stats" id="mystats"></div></div>
+    <button class="btn primary hidden" id="btnReplay">Rejouer avec le même groupe</button>
+    <p class="hint hidden" id="replayWait"><span class="pulse-dots">En attente du créateur</span></p>
+    <button class="link danger" id="btnQuitEnd">Quitter</button>
+  </div>
+</section>
+
+<script>
+'use strict';
+/* Générateur de QR code minimal (mode octets, correction M, versions 1 à 10),
+   d'après l'algorithme de référence de Nayuki (licence MIT). QR.make(texte) → matrice de booléens. */
+const QR = (function(){
+  const ECC = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26], BLK = [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5];
+  function mul(x, y){ let z = 0; for (let i = 7; i >= 0; i--){ z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z; }
+  function divisor(d){ const r = new Array(d).fill(0); r[d - 1] = 1; let root = 1;
+    for (let i = 0; i < d; i++){ for (let j = 0; j < r.length; j++){ r[j] = mul(r[j], root); if (j + 1 < r.length) r[j] ^= r[j + 1]; } root = mul(root, 2); } return r; }
+  function remainder(data, div){ const r = div.map(() => 0);
+    for (const b of data){ const f = b ^ r.shift(); r.push(0); div.forEach((c, i) => r[i] ^= mul(c, f)); } return r; }
+  function rawMods(v){ let r = (16 * v + 128) * v + 64; if (v >= 2){ const n = Math.floor(v / 7) + 2; r -= (25 * n - 10) * n - 55; if (v >= 7) r -= 36; } return r; }
+  const dataCw = v => Math.floor(rawMods(v) / 8) - ECC[v] * BLK[v];
+  function alignPos(v, size){ if (v === 1) return []; const n = Math.floor(v / 7) + 2;
+    const step = Math.ceil((v * 4 + 4) / (n * 2 - 2)) * 2; const r = [6];
+    for (let p = size - 7; r.length < n; p -= step) r.splice(1, 0, p); return r; }
+  const MASKS = [(x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, (x, y) => x % 3 === 0, (x, y) => (x + y) % 3 === 0,
+    (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0, (x, y) => x * y % 2 + x * y % 3 === 0,
+    (x, y) => (x * y % 2 + x * y % 3) % 2 === 0, (x, y) => ((x + y) % 2 + x * y % 3) % 2 === 0];
+  function penalty(M, n){
+    let p = 0, dark = 0;
+    for (let a = 0; a < n; a++){
+      let rr = 1, rc = 1;
+      for (let b = 1; b < n; b++){
+        if (M[a][b] === M[a][b - 1]){ rr++; if (rr === 5) p += 3; else if (rr > 5) p++; } else rr = 1;
+        if (M[b][a] === M[b - 1][a]){ rc++; if (rc === 5) p += 3; else if (rc > 5) p++; } else rc = 1;
+      }
+    }
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++){
+      if (M[y][x]) dark++;
+      if (x < n - 1 && y < n - 1 && M[y][x] === M[y][x + 1] && M[y][x] === M[y + 1][x] && M[y][x] === M[y + 1][x + 1]) p += 3;
+    }
+    return p + (Math.ceil(Math.abs(dark * 20 - n * n * 10) / (n * n)) - 1) * 10;
+  }
+  function make(text){
+    const bytes = [...new TextEncoder().encode(text)];
+    let v = 1;
+    for (; v <= 10; v++) if (4 + (v < 10 ? 8 : 16) + bytes.length * 8 <= dataCw(v) * 8) break;
+    if (v > 10) throw new Error('Texte trop long pour le QR code');
+    const bits = [], put = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+    put(4, 4); put(bytes.length, v < 10 ? 8 : 16); bytes.forEach(b => put(b, 8));
+    const cap = dataCw(v) * 8;
+    put(0, Math.min(4, cap - bits.length)); put(0, (8 - bits.length % 8) % 8);
+    for (let p = 0xEC; bits.length < cap; p ^= 0xEC ^ 0x11) put(p, 8);
+    const data = []; for (let i = 0; i < bits.length; i += 8){ let b = 0; for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j]; data.push(b); }
+    const nb = BLK[v], ecl = ECC[v], raw = Math.floor(rawMods(v) / 8), nShort = nb - raw % nb, shortLen = Math.floor(raw / nb);
+    const div = divisor(ecl), blocks = [];
+    for (let i = 0, k = 0; i < nb; i++){
+      const dat = data.slice(k, k + shortLen - ecl + (i < nShort ? 0 : 1)); k += dat.length;
+      const e = remainder(dat, div); if (i < nShort) dat.push(0); blocks.push(dat.concat(e));
+    }
+    const cw = [];
+    for (let i = 0; i < blocks[0].length; i++) blocks.forEach((b, j) => { if (i !== shortLen - ecl || j >= nShort) cw.push(b[i]); });
+
+    const n = v * 4 + 17;
+    const M = [...Array(n)].map(() => Array(n).fill(false)), F = [...Array(n)].map(() => Array(n).fill(false));
+    const set = (x, y, d) => { M[y][x] = d; F[y][x] = true; };
+    for (let i = 0; i < n; i++){ set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+    const finder = (cx, cy) => { for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++){
+      const d = Math.max(Math.abs(dx), Math.abs(dy)), x = cx + dx, y = cy + dy;
+      if (x >= 0 && x < n && y >= 0 && y < n) set(x, y, d !== 2 && d !== 4); } };
+    finder(3, 3); finder(n - 4, 3); finder(3, n - 4);
+    const ap = alignPos(v, n), L = ap.length;
+    for (let i = 0; i < L; i++) for (let j = 0; j < L; j++){
+      if ((i === 0 && j === 0) || (i === 0 && j === L - 1) || (i === L - 1 && j === 0)) continue;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(ap[i] + dx, ap[j] + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+    }
+    const format = mask => {
+      const d = mask; let r = d; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+      const b = ((d << 10) | r) ^ 0x5412, g = i => ((b >>> i) & 1) !== 0;
+      for (let i = 0; i <= 5; i++) set(8, i, g(i));
+      set(8, 7, g(6)); set(8, 8, g(7)); set(7, 8, g(8));
+      for (let i = 9; i < 15; i++) set(14 - i, 8, g(i));
+      for (let i = 0; i < 8; i++) set(n - 1 - i, 8, g(i));
+      for (let i = 8; i < 15; i++) set(8, n - 15 + i, g(i));
+      set(8, n - 8, true);
+    };
+    format(0);
+    if (v >= 7){
+      let r = v; for (let i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1F25);
+      const b = (v << 12) | r;
+      for (let i = 0; i < 18; i++){ const bt = ((b >>> i) & 1) !== 0, a = n - 11 + i % 3, c = Math.floor(i / 3); set(a, c, bt); set(c, a, bt); }
+    }
+    let i = 0;
+    for (let right = n - 1; right >= 1; right -= 2){
+      if (right === 6) right = 5;
+      for (let vert = 0; vert < n; vert++) for (let j = 0; j < 2; j++){
+        const x = right - j, y = ((right + 1) & 2) === 0 ? n - 1 - vert : vert;
+        if (!F[y][x] && i < cw.length * 8){ M[y][x] = ((cw[i >>> 3] >>> (7 - (i & 7))) & 1) !== 0; i++; }
+      }
+    }
+    const apply = m => { for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (!F[y][x] && MASKS[m](x, y)) M[y][x] = !M[y][x]; };
+    let best = 0, bestP = Infinity;
+    for (let m = 0; m < 8; m++){ apply(m); format(m); const p = penalty(M, n); if (p < bestP){ bestP = p; best = m; } apply(m); }
+    apply(best); format(best);
+    return M;
+  }
+  return {make};
+})();
+
+/* =====================================================================
+   TRAQUE — jeu de poursuite grandeur nature (règles v2)
+   - Une ZONE (cercle) se resserre : de la taille choisie (≤ 10 km²) à 100 m².
+   - Les évadés voient le chasseur et leurs alliés en direct.
+   - Le chasseur reçoit la position des évadés figée, actualisée à
+     intervalle régulier (2 min par défaut).
+   - Sortir de la zone plus de 10 s = éliminé·e.
+   Synchro : serveur MQTT public (WebSocket sécurisé), site statique.
+   ===================================================================== */
+
+const CFG = {
+  NS: 'traque-noyon-7k2/v2',             // espace de noms des messages
+  MAX: 6, MIN: 2,
+  AREAS: [0.1, 0.25, 0.5, 1, 2, 5, 10],  // tailles de zone proposées (km²)
+  AREA_END: 100,                         // surface finale (m²), atteinte 1 min avant la fin
+  GRACE_OUT: 10000,                      // temps hors zone toléré (ms)
+  ZONE_SAFE: 30000,                      // pas d'élimination pendant les 30 premières s (ni pendant l'avance)
+  GPS_TOL: 15,                           // marge d'imprécision GPS max accordée (m)
+  DANGER: 40,                            // alerte « chasseur tout proche » (m)
+  LIVE_EVERY: 3000,                      // envoi de la position en direct (ms, si on a bougé)
+  HB: 10000, OFFLINE: 45000, STALE_GPS: 30000,
+  BROKERS: [                             // le code PIN choisit le serveur (PIN % 2)
+    'wss://broker.emqx.io:8084/mqtt',
+    'wss://broker.hivemq.com:8884/mqtt'
+  ],
+  COLORS: ['#3a86ff','#2ee59d','#ffd23f','#ff8c42','#c77dff','#ff4fa3','#18c7d6','#a3e635'],
+  HOME: {lat: 49.5814, lng: 2.9995},     // Noyon, parvis de la cathédrale
+  LIBS: {
+    leaflet: ['https://unpkg.com/leaflet@1.9.4/dist/leaflet.js','https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js'],
+    mqtt: ['https://cdn.jsdelivr.net/npm/mqtt@5/dist/mqtt.min.js','https://unpkg.com/mqtt@5/dist/mqtt.min.js']
+  }
+};
+const HUNTER_COLOR = '#ff3b30', ZONE_COLOR = '#ffb020';
+const Q = new URLSearchParams(location.search);
+const TEST = Q.has('test');               // ?test : réseau local entre onglets + position au doigt
+const store = TEST ? sessionStorage : localStorage;
+
+/* ---------- utilitaires ---------- */
+const $ = s => document.querySelector(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function rid(n = 8){ const a = 'abcdefghjkmnpqrstuvwxyz23456789'; let s = ''; for (const x of crypto.getRandomValues(new Uint8Array(n))) s += a[x % a.length]; return s; }
+function fmtClock(ms){ ms = Math.max(0, ms); const s = Math.ceil(ms / 1000); const m = Math.floor(s / 60); return m + ':' + String(s % 60).padStart(2, '0'); }
+function fmtDist(m){ if (m == null || !isFinite(m)) return '—'; return m < 1000 ? Math.round(m) + ' m' : (m / 1000).toFixed(m < 10000 ? 2 : 1).replace('.', ',') + ' km'; }
+function fmtArea(km2){ return km2 < 1 ? String(km2).replace('.', ',') + ' km²' : km2 + ' km²'; }
+function fmtSec(s){ return s < 60 ? s + ' s' : (s / 60) + ' min'; }
+function vibrate(p){ try { navigator.vibrate && navigator.vibrate(p); } catch(e){} }
+
+let MY_ID = store.getItem('tq_id');
+if (!MY_ID){ MY_ID = rid(); store.setItem('tq_id', MY_ID); }
+
+/* ---------- géométrie ---------- */
+const RE = 6371000, rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
+function dist(a, b){
+  const dLat = rad(b.lat - a.lat), dLng = rad(b.lng - a.lng);
+  const h = Math.sin(dLat/2)**2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng/2)**2;
+  return 2 * RE * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+function bearing(a, b){
+  const y = Math.sin(rad(b.lng - a.lng)) * Math.cos(rad(b.lat));
+  const x = Math.cos(rad(a.lat)) * Math.sin(rad(b.lat)) - Math.sin(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.cos(rad(b.lng - a.lng));
+  return (deg(Math.atan2(y, x)) + 360) % 360;
+}
+function movePt(p, m, brg){
+  const dLat = m * Math.cos(rad(brg)) / RE, dLng = m * Math.sin(rad(brg)) / (RE * Math.cos(rad(p.lat)));
+  return {lat: p.lat + deg(dLat), lng: p.lng + deg(dLng)};
+}
+const CARD = ['au nord', 'au nord-est', "à l'est", 'au sud-est', 'au sud', 'au sud-ouest', "à l'ouest", 'au nord-ouest'];
+const cardinal = b => CARD[Math.round(b / 45) % 8];
+
+/* ---------- bibliothèques (CDN de secours) ---------- */
+function loadScript(urls){
+  return new Promise(res => {
+    const tryOne = i => {
+      if (i >= urls.length) return res(false);
+      const s = document.createElement('script');
+      s.src = urls[i]; s.async = true;
+      s.onload = () => res(true);
+      s.onerror = () => { s.remove(); tryOne(i + 1); };
+      document.head.appendChild(s);
+    };
+    tryOne(0);
+  });
+}
+const LIBS = {
+  leaflet: loadScript(CFG.LIBS.leaflet),
+  mqtt: TEST ? Promise.resolve(true) : loadScript(CFG.LIBS.mqtt)
+};
+
+/* =====================================================================
+   RÉSEAU
+   Sujets : room · p/<id> profil · live/<id> position en direct ·
+            snap/<id> position relevée pour le chasseur · k/<id> élimination
+   Le téléphone du chasseur ne s'abonne PAS aux positions en direct.
+   ===================================================================== */
+function topicMatch(sub, pats){
+  return pats.some(p => p === '#' || p === sub ||
+    (p.endsWith('/+') && sub.startsWith(p.slice(0, -1)) && !sub.slice(p.length - 1).includes('/')));
+}
+class Bus {
+  constructor(){ this.base = null; this.subs = ['#']; this.h = []; this.state = 'off'; }
+  on(fn){ this.h.push(fn); }
+  emit(sub, obj, retained){ if (!topicMatch(sub, this.subs)) return; for (const f of this.h) f(sub, obj, retained); }
+  setState(s){ if (s !== this.state){ this.state = s; render(); } }
+}
+class MqttBus extends Bus {
+  constructor(url){ super(); this.url = url; }
+  connect(timeout = 7000){
+    return new Promise((res, rej) => {
+      if (!window.mqtt) return rej(new Error('lib'));
+      let done = false;
+      const c = this.c = mqtt.connect(this.url, {
+        clientId: 'tq_' + rid(10), keepalive: 30, reconnectPeriod: 2500,
+        connectTimeout: timeout, clean: true, resubscribe: true
+      });
+      const t = setTimeout(() => { if (!done){ done = true; try { c.end(true); } catch(e){} rej(new Error('timeout')); } }, timeout + 500);
+      c.on('connect', () => { this.setState('on'); if (!done){ done = true; clearTimeout(t); res(); } });
+      c.on('reconnect', () => this.setState('reconnecting'));
+      c.on('offline', () => this.setState('off'));
+      c.on('close', () => { if (this.state === 'on') this.setState('reconnecting'); });
+      c.on('error', e => console.warn('[mqtt]', e && e.message));
+      c.on('message', (topic, payload, packet) => {
+        if (!this.base || !topic.startsWith(this.base + '/')) return;
+        const s = payload.toString(); let obj = null;
+        if (s){ try { obj = JSON.parse(s); } catch(e){ return; } }
+        this.emit(topic.slice(this.base.length + 1), obj, !!packet.retain);
+      });
+    });
+  }
+  watch(base, subs = ['#']){
+    return new Promise(res => {
+      if (this.base) this.c.unsubscribe(this.subs.map(s => this.base + '/' + s));
+      this.base = base; this.subs = subs;
+      this.c.subscribe(subs.map(s => base + '/' + s), {qos: 1}, () => res());
+    });
+  }
+  pub(sub, obj){
+    if (!this.c || !this.base) return;
+    this.c.publish(this.base + '/' + sub, obj == null ? '' : JSON.stringify(obj), {qos: 1, retain: true});
+  }
+  close(){ try { this.c && this.c.end(false); } catch(e){} this.base = null; this.h = []; }
+}
+class LocalBus extends Bus {
+  constructor(){
+    super();
+    this._st = e => { if (e.key && e.key.startsWith('tqbus:')) this._in(e.key.slice(6), e.newValue, false); };
+    addEventListener('storage', this._st);
+  }
+  async connect(){ this.setState('on'); }
+  async watch(base, subs = ['#']){
+    this.base = base; this.subs = subs;
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k.startsWith('tqbus:' + base + '/')) keys.push(k); }
+    for (const k of keys) this._in(k.slice(6), localStorage.getItem(k), true);
+  }
+  _in(topic, val, retained){
+    if (!this.base || !topic.startsWith(this.base + '/')) return;
+    let obj = null; if (val){ try { obj = JSON.parse(val); } catch(e){ return; } }
+    this.emit(topic.slice(this.base.length + 1), obj, retained);
+  }
+  pub(sub, obj){
+    if (!this.base) return;
+    const topic = this.base + '/' + sub, v = obj == null ? null : JSON.stringify(obj);
+    if (v == null) localStorage.removeItem('tqbus:' + topic); else localStorage.setItem('tqbus:' + topic, v);
+    setTimeout(() => this._in(topic, v, false), 0);
+  }
+  close(){ removeEventListener('storage', this._st); this.base = null; this.h = []; }
+}
+
+/* =====================================================================
+   ÉTAT
+   ===================================================================== */
+const S = {
+  bus: null, pin: null, joined: false, leaving: false, subsKey: '#',
+  room: null, prof: {}, live: {}, snap: {}, catches: {},
+  offset: 0,
+  me: {name: '', color: null, joinedAt: 0},
+  gps: {status: 'idle', pos: null, acc: null, lastFix: 0, heading: null, watch: null},
+  lastLivePub: 0, lastLivePos: null, lastSnapIdx: -1, lastHb: 0, outSince: null,
+  seenCatch: new Set(), inDanger: false, compassPick: null, lastPingSeen: -1,
+  walked: 0, lastWalkPos: null, lastPhase: null, sheetId: null, wl: null, view: 'home'
+};
+const now = () => Date.now() + S.offset;
+const baseOf = pin => CFG.NS + '/' + pin;
+const isHost = () => !!S.room && S.room.host === MY_ID;
+
+function saveSession(){ store.setItem('tq_session', JSON.stringify({pin: S.pin, at: Date.now()})); }
+function getSession(){ try { const s = JSON.parse(store.getItem('tq_session')); if (s && Date.now() - s.at < 3 * 3600e3) return s; } catch(e){} return null; }
+function clearSession(){ store.removeItem('tq_session'); }
+
+/* =====================================================================
+   MESSAGES ENTRANTS
+   ===================================================================== */
+function onMsg(sub, obj, retained){
+  const [kind, id] = sub.split('/');
+  if (kind === 'room'){
+    const had = S.room;
+    S.room = obj;
+    if (!obj && had && S.joined && !S.leaving){ closedByHost(); return; }
+    if (obj && had && obj.round !== had.round){ S.compassPick = null; S.lastSnapIdx = -1; }
+    if (obj && !retained && obj.host !== MY_ID && obj.ts) syncClock(obj.ts);
+  } else if (!id) return;
+  else if (kind === 'p'){
+    if (obj) S.prof[id] = obj; else delete S.prof[id];
+    if (obj && !retained && S.room && id === S.room.host && id !== MY_ID && obj.ts) syncClock(obj.ts);
+  } else if (kind === 'live'){
+    if (obj) S.live[id] = obj; else delete S.live[id];
+  } else if (kind === 'snap'){
+    if (obj) S.snap[id] = obj; else delete S.snap[id];
+    if (obj && !retained && S.room && isHunter() && obj.round === S.room.round && obj.idx > S.lastPingSeen){
+      S.lastPingSeen = obj.idx; vibrate(90); toast('Nouvelles positions reçues');
+    }
+  } else if (kind === 'k'){
+    if (obj) S.catches[id] = obj; else delete S.catches[id];
+    onCatch(id, obj, retained);
+  }
+  scheduleRender();
+}
+function syncClock(hostTs){
+  const off = hostTs - Date.now();
+  if (Math.abs(off) < 1500){ if (Math.abs(S.offset) >= 1500) S.offset = 0; return; }
+  if (Math.abs(off - S.offset) > 1200) S.offset = off;
+}
+
+/* =====================================================================
+   DÉRIVATIONS (identiques sur tous les téléphones)
+   ===================================================================== */
+function online(p){ return p && now() - (p.ts || 0) < CFG.OFFLINE; }
+function roster(){
+  const r = S.room; if (!r) return [];
+  return Object.values(S.prof)
+    .filter(p => p && !p.left && (p.id === r.host || now() - (p.ts || 0) < 120000))
+    .sort((a, b) => (a.joinedAt - b.joinedAt) || (a.id < b.id ? -1 : 1))
+    .slice(0, CFG.MAX);
+}
+function colorOwner(color, list = roster()){ return list.find(p => p.color === color); }
+function isReady(p, list){ return !!(p && p.name && p.name.trim() && p.color && colorOwner(p.color, list)?.id === p.id); }
+function players(){ return (S.room && S.room.players) || []; }
+function inGame(id = MY_ID){ return players().some(p => p.id === id); }
+function pInfo(id){ return players().find(p => p.id === id) || S.prof[id] || {id, name: '?', color: '#888'}; }
+function isHunter(id = MY_ID){ return !!S.room && !!S.room.players && S.room.hunter === id; }
+function evaders(){ return players().filter(p => p.id !== S.room.hunter); }
+function leftThisRound(id){ const p = S.prof[id]; return !!(p && p.left && p.round === S.room.round); }
+function kOf(id){ const k = S.catches[id], r = S.room; return k && r && k.round === r.round && k.at <= r.endAt + 3000 ? k : null; }
+function outAt(id){ const k = kOf(id); return k ? k.at : null; }
+function isOut(id){ const k = kOf(id); if (k) return k.by === 'zone' ? 'zone' : 'caught'; return leftThisRound(id) ? 'left' : false; }
+function result(){
+  const r = S.room; if (!r || !r.players || !r.startAt) return null;
+  if (leftThisRound(r.hunter)) return {winner: 'evaders', reason: 'hunter-left', at: Math.min(S.prof[r.hunter].ts, r.endAt)};
+  if (isOut(r.hunter) === 'zone') return {winner: 'evaders', reason: 'hunter-zone', at: outAt(r.hunter)};
+  const ev = evaders();
+  if (ev.length && ev.every(p => isOut(p.id))){
+    const at = Math.max(r.startAt, ...ev.map(p => outAt(p.id) || (S.prof[p.id] && S.prof[p.id].ts) || r.startAt));
+    return {winner: 'hunter', reason: 'all-out', at: Math.min(at, r.endAt)};
+  }
+  if (now() >= r.endAt) return {winner: 'evaders', reason: 'time', at: r.endAt};
+  return null;
+}
+function phase(){
+  const r = S.room;
+  if (!r) return 'none';
+  if (r.status === 'lobby' || !r.players) return 'lobby';
+  if (now() < r.startAt) return 'countdown';
+  return (result() || (r.status === 'ended' && r.result)) ? 'ended' : 'playing';
+}
+function blindLeft(){ const r = S.room; return r && r.startAt ? r.startAt + r.settings.head * 1000 - now() : 0; }
+
+/* ---------- zone ---------- */
+const R_END = Math.sqrt(CFG.AREA_END / Math.PI);
+function zoneR0(area){ return Math.sqrt(area * 1e6 / Math.PI); }
+// Le rayon diminue régulièrement de la taille de départ à 100 m², atteinte 1 min avant la fin.
+function zoneR(t){
+  const r = S.room; if (!r || !r.startAt) return zoneR0(r ? r.settings.area : 1);
+  const t0 = r.startAt, t1 = Math.max(t0 + 1, r.endAt - 60000);
+  const f = clamp((t - t0) / (t1 - t0), 0, 1);
+  return zoneR0(r.settings.area) + (R_END - zoneR0(r.settings.area)) * f;
+}
+function shrinkSpeed(st){ return (zoneR0(st.area) - R_END) / Math.max(1, st.duration - 1); } // m/min
+
+/* ---------- relevés pour le chasseur ---------- */
+function pingStart(){ return S.room.startAt + S.room.settings.head * 1000; }
+function pingIdx(t = now()){ return t < pingStart() ? -1 : Math.floor((t - pingStart()) / (S.room.settings.ping * 1000)); }
+function nextPingIn(){
+  const t = now(), ps = pingStart(), iv = S.room.settings.ping * 1000;
+  return t < ps ? ps - t : iv - ((t - ps) % iv);
+}
+function snapOf(id){ const s = S.snap[id], r = S.room; return s && r && s.round === r.round && s.lat != null ? s : null; }
+function liveOf(id){ const s = S.live[id], r = S.room; return s && r && s.round === r.round ? s : null; }
+
+/* =====================================================================
+   GÉOLOCALISATION + BOUSSOLE
+   ===================================================================== */
+function startGPS(){
+  if (S.gps.watch != null || S.gps.status === 'ok') return;
+  if (TEST){ setFakePos(movePt(CFG.HOME, Math.random() * 250, Math.random() * 360)); S.gps.watch = 'fake'; return; }
+  if (!window.isSecureContext){ S.gps.status = 'insecure'; render(); return; }
+  if (!('geolocation' in navigator)){ S.gps.status = 'unsupported'; render(); return; }
+  S.gps.status = 'pending'; render();
+  S.gps.watch = navigator.geolocation.watchPosition(onPos, onPosErr, {enableHighAccuracy: true, maximumAge: 2000, timeout: 20000});
+}
+function onPos(e){
+  const pos = {lat: e.coords.latitude, lng: e.coords.longitude};
+  const acc = e.coords.accuracy;
+  S.gps.pos = pos; S.gps.acc = acc; S.gps.lastFix = Date.now();
+  S.gps.status = acc > 60 ? 'weak' : 'ok';
+  if (phase() === 'playing' && acc <= 35){
+    if (S.lastWalkPos){
+      const d = dist(S.lastWalkPos.p, pos), dt = Math.max(1, (Date.now() - S.lastWalkPos.t) / 1000);
+      if (d > Math.max(5, acc * 0.6) && d / dt < 12){ S.walked += d; S.lastWalkPos = {p: pos, t: Date.now()}; }
+      else if (d / dt >= 12) S.lastWalkPos = {p: pos, t: Date.now()};
+    } else S.lastWalkPos = {p: pos, t: Date.now()};
+  }
+  if (S.joined && ['countdown', 'playing'].includes(phase())){ pubLive(); checkZone(); }
+  else if (S.joined && phase() === 'lobby' && S.bus){
+    const last = S.prof[MY_ID] && S.prof[MY_ID].pos;
+    if (!last || dist(last, pos) > 15) pubMe();               // salon : position à jour pour placer la zone
+  }
+  scheduleRender();
+}
+function onPosErr(err){
+  if (err.code === 1) S.gps.status = 'denied';
+  else if (err.code === 2) S.gps.status = 'unavailable';
+  else if (err.code === 3 && !S.gps.pos) S.gps.status = 'timeout';
+  render();
+}
+function setFakePos(ll){ onPos({coords: {latitude: ll.lat, longitude: ll.lng, accuracy: 5}}); }
+function gpsFresh(){ return !!S.gps.pos && (TEST || Date.now() - S.gps.lastFix < CFG.STALE_GPS); }
+function gpsState(){ return gpsFresh() ? (S.gps.status === 'weak' ? 'weak' : 'ok') : S.gps.status; }
+
+let compassStarted = false;
+async function startCompass(){
+  if (compassStarted) return; compassStarted = true;
+  try {
+    if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function')
+      await DeviceOrientationEvent.requestPermission();
+  } catch(e){}
+  const h = e => {
+    let hd = null;
+    if (typeof e.webkitCompassHeading === 'number') hd = e.webkitCompassHeading;
+    else if (e.absolute && typeof e.alpha === 'number') hd = (360 - e.alpha) % 360;
+    if (hd == null) return;
+    const scr = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
+    S.gps.heading = (hd + scr + 360) % 360;
+  };
+  if ('ondeviceorientationabsolute' in window) addEventListener('deviceorientationabsolute', h);
+  else addEventListener('deviceorientation', h);
+}
+function ensureSensors(){ startGPS(); startCompass(); }
+
+async function keepAwake(on){
+  try {
+    if (on && 'wakeLock' in navigator && !S.wl){ S.wl = await navigator.wakeLock.request('screen'); S.wl.addEventListener('release', () => { S.wl = null; }); }
+    else if (!on && S.wl){ await S.wl.release(); S.wl = null; }
+  } catch(e){}
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && S.joined){ keepAwake(true); render(); }
+});
+
+/* =====================================================================
+   ENVOIS PENDANT LA PARTIE
+   ===================================================================== */
+function pubLive(){
+  if (!inGame() || isOut(MY_ID) || !gpsFresh()) return;
+  const p = S.gps.pos, since = Date.now() - S.lastLivePub;
+  const moved = !S.lastLivePos || dist(p, S.lastLivePos) > 3;
+  if ((moved && since >= CFG.LIVE_EVERY) || since >= CFG.HB){
+    S.bus.pub('live/' + MY_ID, {round: S.room.round, lat: +p.lat.toFixed(6), lng: +p.lng.toFixed(6), acc: Math.round(S.gps.acc || 0), ts: now()});
+    S.lastLivePub = Date.now(); S.lastLivePos = p;
+  }
+}
+// À chaque échéance, l'évadé envoie au chasseur sa position du moment.
+function pubSnap(){
+  if (!inGame() || isHunter() || isOut(MY_ID)) return;
+  const idx = pingIdx(); if (idx < 0) return;
+  const cur = S.snap[MY_ID];
+  const last = cur && cur.round === S.room.round ? cur.idx : -1;
+  const ok = gpsFresh();
+  const retry = idx === last && cur.lat == null && ok;          // pas de GPS au relevé : on renvoie dès qu'il revient
+  if (!retry && (idx <= last || idx <= S.lastSnapIdx)) return;
+  S.lastSnapIdx = idx;
+  S.bus.pub('snap/' + MY_ID, {round: S.room.round, idx, lat: ok ? +S.gps.pos.lat.toFixed(6) : null, lng: ok ? +S.gps.pos.lng.toFixed(6) : null, ts: now()});
+}
+// Sortie de zone : chacun surveille sa propre position.
+function checkZone(){
+  const r = S.room;
+  if (phase() !== 'playing' || !r.zone || !inGame() || isOut(MY_ID)){ S.outSince = null; return; }
+  if (now() < r.startAt + Math.max(r.settings.head * 1000, CFG.ZONE_SAFE)){ S.outSince = null; return; }
+  if (!gpsFresh()) return;                                       // sans GPS, on ne sanctionne pas
+  const over = dist(S.gps.pos, r.zone) - Math.min(S.gps.acc || 0, CFG.GPS_TOL) - zoneR(now());
+  if (over > 0){
+    if (!S.outSince){ S.outSince = Date.now(); vibrate([300, 100, 300, 100, 300]); }
+    else if (Date.now() - S.outSince > CFG.GRACE_OUT){
+      S.bus.pub('k/' + MY_ID, {round: r.round, by: 'zone', at: now()});
+      S.outSince = null;
+    }
+  } else S.outSince = null;
+}
+
+/* =====================================================================
+   ACTIONS
+   ===================================================================== */
+function pubMe(extra = {}){
+  Object.assign(S.me, extra);
+  // La position n'apparaît dans le profil que dans le salon (pour placer la zone).
+  const pos = phase() === 'lobby' && gpsFresh() ? {lat: +S.gps.pos.lat.toFixed(5), lng: +S.gps.pos.lng.toFixed(5)} : null;
+  S.bus && S.bus.pub('p/' + MY_ID, {...S.me, id: MY_ID, ts: now(), gps: gpsState(), pos});
+  S.lastHb = Date.now();
+}
+function pubRoom(patch){
+  S.room = {...S.room, ...patch, ts: Date.now()};
+  S.bus.pub('room', S.room);
+  scheduleRender();
+}
+function bindBus(bus){
+  if (S.bus && S.bus !== bus) S.bus.close();
+  S.bus = bus; bus.on(onMsg);
+}
+function resetGame(){
+  S.room = null; S.prof = {}; S.live = {}; S.snap = {}; S.catches = {}; S.offset = 0; S.subsKey = '#';
+  S.seenCatch = new Set(); S.compassPick = null; S.lastPhase = null; S.inDanger = false; S.outSince = null;
+  S.lastSnapIdx = -1; S.lastPingSeen = -1;
+}
+function makePin(idx){
+  let n; do { n = 1000 + Math.floor(Math.random() * 9000); } while (n % CFG.BROKERS.length !== idx);
+  return String(n);
+}
+function roomDead(){
+  const r = S.room; if (!r) return true;
+  const h = S.prof[r.host];
+  return !h || h.left || now() - (h.ts || 0) > 10 * 60000;
+}
+// Le chasseur n'écoute que ce qu'il a le droit de voir.
+function wantedSubs(){
+  const r = S.room;
+  return r && r.players && r.status !== 'lobby' && r.hunter === MY_ID ? ['room', 'p/+', 'k/+', 'snap/+'] : ['#'];
+}
+function syncSubs(){
+  if (!S.bus || !S.pin) return;
+  const want = wantedSubs(), key = want.join(',');
+  if (key === S.subsKey) return;
+  S.subsKey = key;
+  if (want[0] !== '#') S.live = {};
+  S.bus.watch(baseOf(S.pin), want);
+}
+
+async function createGame(){
+  ensureSensors();
+  busy('Création de la partie…');
+  if (!TEST) await LIBS.mqtt;
+  let bus = null, idx = 0;
+  if (TEST){ bus = new LocalBus(); await bus.connect(); }
+  else for (let i = 0; i < CFG.BROKERS.length; i++){
+    try { const b = new MqttBus(CFG.BROKERS[i]); await b.connect(6000); bus = b; idx = i; break; }
+    catch(e){ console.warn('serveur indisponible', CFG.BROKERS[i], e.message); }
+  }
+  if (!bus){ unbusy(); return alertBox('Connexion impossible', netHelp()); }
+  resetGame(); bindBus(bus);
+  let pin = null;
+  for (let tries = 0; tries < 8 && !pin; tries++){
+    const cand = makePin(idx);
+    S.room = null; S.prof = {};
+    await bus.watch(baseOf(cand));
+    await sleep(TEST ? 80 : 1200);
+    if (roomDead()) pin = cand;
+  }
+  resetGame();
+  S.pin = pin; S.joined = true;
+  S.room = {v: 2, host: MY_ID, status: 'lobby', round: 1, created: Date.now(), ts: Date.now(),
+    settings: {duration: 20, area: 1, ping: 120, head: 60, hunterMode: 'random', hunterPick: null}};
+  bus.pub('room', S.room);
+  S.me = {name: store.getItem('tq_name') || '', color: null, joinedAt: now(), left: false};
+  pubMe();
+  saveSession(); keepAwake(true); unbusy(); render();
+}
+
+async function joinGame(pin){
+  pin = String(pin || '').trim();
+  if (!/^\d{4}$/.test(pin)) return toast('Le code fait 4 chiffres');
+  ensureSensors();
+  busy('Connexion à la partie ' + pin + '…');
+  if (!TEST) await LIBS.mqtt;
+  const bus = TEST ? new LocalBus() : new MqttBus(CFG.BROKERS[+pin % CFG.BROKERS.length]);
+  try { await bus.connect(8000); } catch(e){ unbusy(); return alertBox('Connexion impossible', netHelp()); }
+  resetGame(); bindBus(bus);
+  await bus.watch(baseOf(pin));
+  const t0 = Date.now();
+  while (!S.room && Date.now() - t0 < 4000) await sleep(120);
+  await sleep(TEST ? 50 : 400);
+  unbusy();
+  const fail = msg => { bus.close(); S.bus = null; resetGame(); clearSession(); render(); alertBox('Impossible de rejoindre', msg); };
+  const r = S.room;
+  if (!r || roomDead()) return fail(`Aucune partie active avec le code <b>${pin}</b>. Vérifie le code auprès du créateur.`);
+  if (r.status !== 'lobby' && !inGame()) return fail('Cette partie a déjà commencé. Attends la prochaine manche ou demande un nouveau code.');
+  const ros = roster();
+  if (r.status === 'lobby' && !ros.some(p => p.id === MY_ID) && ros.length >= CFG.MAX) return fail(`La partie est complète (${CFG.MAX} joueurs maximum).`);
+  S.pin = pin; S.joined = true;
+  const old = S.prof[MY_ID], keep = old && !old.left;
+  S.me = {name: (old && old.name) || store.getItem('tq_name') || '', color: keep ? old.color : null, joinedAt: keep ? old.joinedAt : now(), left: false};
+  if (S.snap[MY_ID] && S.snap[MY_ID].round === r.round) S.lastSnapIdx = S.snap[MY_ID].idx;
+  pubMe();
+  saveSession(); keepAwake(true); render();
+}
+
+function clearRoundData(ids){
+  for (const id of ids){ S.bus.pub('k/' + id, null); S.bus.pub('snap/' + id, null); S.bus.pub('live/' + id, null); }
+}
+async function leaveGame(){
+  const host = isHost(), ph = phase();
+  const msg = host
+    ? 'Tu es le créateur : en quittant, la partie est fermée pour tout le monde et le code ne fonctionnera plus.'
+    : (ph === 'playing' ? 'Quitter pendant la partie compte comme un abandon.' : 'Tu pourras revenir avec le code tant que la partie n\'a pas commencé.');
+  if (!await confirmBox('Quitter la partie ?', msg, 'Quitter')) return;
+  S.leaving = true;
+  if (host){
+    const ids = new Set([...Object.keys(S.prof), ...players().map(p => p.id)]);
+    clearRoundData(ids);
+    for (const id of ids) S.bus.pub('p/' + id, null);
+    S.bus.pub('room', null);
+  } else {
+    pubMe({left: true, round: S.room ? S.room.round : 0});
+    S.bus.pub('live/' + MY_ID, null);
+  }
+  await sleep(500);
+  teardown();
+}
+function teardown(){
+  if (S.bus) S.bus.close();
+  S.bus = null; S.joined = false; S.pin = null; S.leaving = false;
+  resetGame(); clearSession(); keepAwake(false); closeSheet(); render();
+}
+function closedByHost(){
+  teardown();
+  alertBox('Partie fermée', 'Le créateur a quitté : la partie est terminée et le code n\'est plus valable.');
+}
+
+function startGame(){
+  const ros = roster(), st = S.room.settings;
+  if (ros.length < CFG.MIN) return toast('Il faut au moins 2 joueurs');
+  if (ros.some(p => !isReady(p, ros))) return toast('Tout le monde doit avoir un pseudo et une couleur');
+  if (st.hunterMode === 'pick' && !ros.some(p => p.id === st.hunterPick)) return toast('Touche un joueur pour le désigner chasseur');
+  // Centre de la zone : au milieu des joueurs localisés (sinon sur le créateur, sinon Noyon).
+  const pts = ros.map(p => p.id === MY_ID && gpsFresh() ? S.gps.pos : p.pos).filter(Boolean);
+  const zone = pts.length
+    ? {lat: pts.reduce((a, p) => a + p.lat, 0) / pts.length, lng: pts.reduce((a, p) => a + p.lng, 0) / pts.length}
+    : {...CFG.HOME};
+  const R0 = zoneR0(st.area);
+  const far = ros.filter(p => { const q = p.id === MY_ID && gpsFresh() ? S.gps.pos : p.pos; return q && dist(q, zone) > R0 * 0.9; });
+  const noGps = ros.filter(p => p.gps !== 'ok' && p.gps !== 'weak');
+  const go = () => {
+    const hunter = st.hunterMode === 'pick' ? st.hunterPick : ros[Math.floor(Math.random() * ros.length)].id;
+    const startAt = now() + 6000;
+    clearRoundData(ros.map(p => p.id));
+    pubRoom({status: 'playing', hunter, startAt, endAt: startAt + st.duration * 60000, result: null, zone,
+      players: ros.map(p => ({id: p.id, name: p.name.trim(), color: p.color}))});
+  };
+  const warn = [];
+  if (noGps.length) warn.push(`${noGps.map(p => '<b>' + esc(p.name) + '</b>').join(', ')} ${noGps.length > 1 ? "n'ont" : "n'a"} pas de position GPS.`);
+  if (far.length) warn.push(`${far.map(p => '<b>' + esc(p.name) + '</b>').join(', ')} ${far.length > 1 ? 'sont' : 'est'} au bord ou hors de la zone de départ (${fmtArea(st.area)}). Rapprochez-vous ou agrandissez la zone.`);
+  if (warn.length) confirmBox('Avant de lancer', warn.join('<br><br>') + '<br><br>Lancer quand même ?', 'Lancer').then(ok => ok && go());
+  else go();
+}
+function replay(){
+  clearRoundData(players().map(p => p.id));
+  pubRoom({status: 'lobby', round: S.room.round + 1, players: null, hunter: null, startAt: null, endAt: null, result: null, zone: null});
+}
+function doCatch(id){
+  const r = S.room;
+  S.bus.pub('k/' + id, {round: r.round, by: MY_ID, at: now()});
+  closeSheet();
+  toast(`${pInfo(id).name} attrapé·e !`, 'Annuler', () => { if (phase() !== 'lobby' && S.catches[id] && S.catches[id].by === MY_ID) S.bus.pub('k/' + id, null); }, 8000);
+}
+function onCatch(id, obj, retained){
+  if (!obj || !S.room || obj.round !== S.room.round) return;
+  const key = id + ':' + obj.round;
+  if (S.seenCatch.has(key)) return;
+  S.seenCatch.add(key);
+  if (retained) return;
+  const zone = obj.by === 'zone';
+  if (id === MY_ID){ vibrate([400, 120, 400]); toast(zone ? 'Tu es sorti·e de la zone : éliminé·e' : 'Tu as été attrapé·e !'); }
+  else if (obj.by !== MY_ID){ vibrate(180); toast(`${pInfo(id).name} ${zone ? 'est sorti·e de la zone' : 'a été attrapé·e'}`); }
+}
+
+/* =====================================================================
+   CARTE (Leaflet)
+   ===================================================================== */
+const M = {map: null, mode: 'plan', layers: {}, marks: {}, me: null, zone: null, mask: null, rings: [], ringTips: [], tileOk: 0, tileErr: 0, fitted: false};
+const MODES = ['plan', 'sat', 'radar'], MODE_LBL = {plan: 'Plan', sat: 'Satellite', radar: 'Radar'};
+function initMap(){
+  if (M.map) return true;
+  if (!window.L){ $('#nomap').classList.remove('hidden'); return false; }
+  M.map = L.map('map', {zoomControl: false, attributionControl: true, zoomSnap: 0.5}).setView(S.gps.pos || CFG.HOME, 16);
+  L.control.scale({imperial: false, position: 'bottomright', maxWidth: 120}).addTo(M.map);
+  M.layers.plan = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '© OpenStreetMap'});
+  M.layers.sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom: 19, attribution: 'Imagerie © Esri'});
+  for (const k of ['plan', 'sat']){
+    M.layers[k].on('tileload', () => { M.tileOk++; });
+    M.layers[k].on('tileerror', () => {
+      M.tileErr++;
+      if (M.tileErr >= 6 && M.tileOk === 0 && M.mode !== 'radar'){ setMapMode('radar'); toast('Carte indisponible : mode radar'); }
+    });
+  }
+  M.map.on('click', e => { if (TEST) setFakePos(e.latlng); });
+  setMapMode(store.getItem('tq_map') || 'plan');
+  return true;
+}
+function setMapMode(mode){
+  if (!M.map) return;
+  M.mode = mode; store.setItem('tq_map', mode);
+  for (const k of ['plan', 'sat']) if (M.map.hasLayer(M.layers[k])) M.map.removeLayer(M.layers[k]);
+  if (mode !== 'radar') M.layers[mode].addTo(M.map);
+  $('#map').classList.toggle('radar-mode', mode === 'radar');
+  $('#layerLbl').textContent = MODE_LBL[mode];
+  drawRings();
+}
+function drawRings(){
+  for (const l of [...M.rings, ...M.ringTips]) M.map.removeLayer(l);
+  M.rings = []; M.ringTips = [];
+  if (M.mode !== 'radar' || !S.gps.pos) return;
+  for (const m of [25, 50, 100, 200, 400, 800]){
+    M.rings.push(L.circle(S.gps.pos, {radius: m, color: '#8c95a8', weight: 1, fill: false, opacity: .55, interactive: false, dashArray: m >= 200 ? '4 6' : null}).addTo(M.map));
+    M.ringTips.push(L.tooltip({permanent: true, direction: 'center', className: 'ringtip', interactive: false})
+      .setLatLng(movePt(S.gps.pos, m, 0)).setContent(m + ' m').addTo(M.map));
+  }
+}
+function upsertMark(id, ll, style, label, clickable){
+  let o = M.marks[id];
+  if (!o){
+    const c = L.circleMarker(ll, {...style, bubblingMouseEvents: false});
+    c.bindTooltip('', {permanent: true, direction: 'top', offset: [0, -10], className: 'ctip', interactive: false});
+    c.on('click', () => { if (M.marks[id] && M.marks[id].clickable) openSheet(id); });
+    c.addTo(M.map);
+    o = M.marks[id] = {c, key: ''};
+  }
+  o.clickable = clickable;
+  o.c.setLatLng(ll);
+  const key = JSON.stringify(style);
+  if (o.key !== key){ o.c.setStyle(style); o.key = key; }
+  if (o.label !== label){ o.c.setTooltipContent(label); o.label = label; }
+}
+function zoneRing(c, R, n = 72){ const a = []; for (let i = 0; i < n; i++) a.push(movePt(c, R, i * 360 / n)); return a; }
+function drawMap(){
+  if (!M.map || !S.room || !S.room.zone || !S.room.players) return;
+  const r = S.room, t = now(), R = zoneR(t), hunter = isHunter(), blind = blindLeft() > 0;
+
+  // zone + assombrissement de l'extérieur
+  const outer = [{lat: r.zone.lat - 0.6, lng: r.zone.lng - 0.9}, {lat: r.zone.lat - 0.6, lng: r.zone.lng + 0.9}, {lat: r.zone.lat + 0.6, lng: r.zone.lng + 0.9}, {lat: r.zone.lat + 0.6, lng: r.zone.lng - 0.9}];
+  const ring = zoneRing(r.zone, R);
+  if (!M.mask){
+    M.mask = L.polygon([outer, ring], {stroke: false, fillColor: '#0c0f14', fillOpacity: .38, interactive: false}).addTo(M.map);
+    M.zone = L.circle(r.zone, {radius: R, color: ZONE_COLOR, weight: 3, fill: false, interactive: false}).addTo(M.map);
+  }
+  M.mask.setLatLngs([outer, ring]);
+  M.zone.setLatLng(r.zone); M.zone.setRadius(R);
+
+  const shown = new Set();
+  for (const p of players()){
+    if (p.id === MY_ID) continue;
+    const pHunter = p.id === r.hunter, out = isOut(p.id);
+    let ll = null, style, label, click = false;
+    const col = pHunter ? HUNTER_COLOR : p.color;
+    if (hunter){
+      // le chasseur : positions figées des évadés
+      const s = snapOf(p.id); if (!s || blind) continue;
+      ll = s;
+      const age = fmtClock(t - s.ts);
+      style = out ? {radius: 7, color: '#fff', weight: 2, fillColor: '#6b7280', fillOpacity: .7, dashArray: null}
+                  : {radius: 10, color: '#fff', weight: 3, fillColor: col, fillOpacity: .95, dashArray: '3 3'};
+      label = esc(p.name) + (out ? ' ✕' : ' · il y a ' + age);
+      click = !out;
+    } else {
+      // un évadé : chasseur et alliés en direct
+      const l = liveOf(p.id); if (!l) continue;
+      ll = l;
+      const stale = t - l.ts > CFG.OFFLINE;
+      style = out ? {radius: 7, color: '#fff', weight: 2, fillColor: '#6b7280', fillOpacity: .6, dashArray: null}
+                  : {radius: pHunter ? 12 : 9, color: '#fff', weight: 3, fillColor: col, fillOpacity: 1, dashArray: stale ? '2 4' : null};
+      label = (pHunter ? '🎯 ' : '') + esc(p.name) + (out ? ' ✕' : '') + (stale && !out ? ' ⚠' : '');
+    }
+    upsertMark(p.id, ll, style, label, click);
+    shown.add(p.id);
+  }
+  for (const id of Object.keys(M.marks)) if (!shown.has(id)){ M.map.removeLayer(M.marks[id].c); delete M.marks[id]; }
+
+  const myCol = hunter ? HUNTER_COLOR : S.me.color || '#fff';
+  if (S.gps.pos){
+    if (!M.me) M.me = L.circleMarker(S.gps.pos, {radius: 9, color: '#fff', weight: 3, fillColor: myCol, fillOpacity: 1, interactive: false}).addTo(M.map);
+    M.me.setLatLng(S.gps.pos); M.me.setStyle({fillColor: isOut(MY_ID) ? '#6b7280' : myCol}); M.me.bringToFront();
+  }
+  if (!M.fitted){ fitZone(); M.fitted = true; }
+  if (M.mode === 'radar' && S.gps.pos){
+    if (M.rings.length) M.rings.forEach((l, i) => { l.setLatLng(S.gps.pos); M.ringTips[i].setLatLng(movePt(S.gps.pos, l.getRadius(), 0)); });
+    else drawRings();
+  }
+}
+function fitZone(){
+  const r = S.room, R = zoneR(now());
+  if (!M.map || !r || !r.zone) return;
+  const pts = [0, 90, 180, 270].map(b => L.latLng(movePt(r.zone, R, b)));
+  if (S.gps.pos) pts.push(L.latLng(S.gps.pos));
+  M.map.fitBounds(L.latLngBounds(pts), {padding: [40, 40], maxZoom: 18});
+}
+function recenter(){
+  if (!M.map) return;
+  const pts = [];
+  if (S.gps.pos) pts.push(L.latLng(S.gps.pos));
+  for (const o of Object.values(M.marks)) pts.push(o.c.getLatLng());
+  if (pts.length > 1) M.map.fitBounds(L.latLngBounds(pts), {padding: [70, 70], maxZoom: 18});
+  else fitZone();
+}
+function resetMap(){
+  if (!M.map) return;
+  for (const o of Object.values(M.marks)) M.map.removeLayer(o.c);
+  M.marks = {};
+  for (const k of ['zone', 'mask']) if (M[k]){ M.map.removeLayer(M[k]); M[k] = null; }
+  M.fitted = false;
+}
+
+/* ---------- fiche de capture ---------- */
+let armTimer = null;
+function openSheet(id){
+  const p = pInfo(id), s = snapOf(id);
+  S.sheetId = id;
+  $('#shDot').style.background = p.color;
+  $('#shName').textContent = p.name;
+  const d = s && S.gps.pos ? dist(S.gps.pos, s) : null;
+  $('#shInfo').innerHTML = s
+    ? `Position relevée il y a <b>${fmtClock(now() - s.ts)}</b>` + (d != null ? `, à <b>${fmtDist(d)}</b> de toi.` : '.') + '<br>Touché·e pour de vrai ? Valide la capture.'
+    : 'Touché·e pour de vrai ? Valide la capture.';
+  disarm();
+  $('#sheet').classList.add('on');
+}
+function closeSheet(){ S.sheetId = null; $('#sheet').classList.remove('on'); disarm(); }
+function disarm(){ clearTimeout(armTimer); const b = $('#btnCatch'); b.classList.remove('armed'); b.dataset.armed = ''; b.textContent = 'Attraper'; }
+
+/* =====================================================================
+   RENDU
+   ===================================================================== */
+let renderQueued = false;
+function scheduleRender(){ if (!renderQueued){ renderQueued = true; requestAnimationFrame(() => { renderQueued = false; render(); }); } }
+function show(id){ for (const s of document.querySelectorAll('.screen')) s.classList.toggle('on', s.id === id); }
+
+function render(){
+  renderBanners();
+  if (!S.joined){ if (S.view === 'settings'){ show('settings'); renderSettings(); } else { show('home'); renderHome(); } return; }
+  syncSubs();
+  const ph = phase();
+  if (ph !== S.lastPhase) onPhase(ph, S.lastPhase);
+  if (ph === 'lobby'){ show('lobby'); renderLobby(); }
+  else if (ph === 'countdown'){ show('reveal'); renderReveal(); }
+  else if (ph === 'playing'){ show('game'); renderGame(); }
+  else if (ph === 'ended'){ show('end'); renderEnd(); }
+}
+function onPhase(ph, prev){
+  S.lastPhase = ph;
+  if (ph === 'countdown'){ S.walked = 0; S.lastWalkPos = null; S.inDanger = false; S.outSince = null; pubMe(); vibrate(120); }
+  if (ph === 'playing'){
+    show('game');
+    if (initMap()){ resetMap(); setTimeout(() => { M.map.invalidateSize(); drawMap(); }, 60); }
+    if (prev === 'countdown') vibrate([200, 80, 200]);
+  }
+  if (ph === 'ended'){ closeSheet(); S.outSince = null; vibrate([150, 80, 150, 80, 400]); }
+  if (ph === 'lobby' && prev && prev !== 'lobby') pubMe();
+}
+
+function renderHome(){
+  const later = +(localStorage.getItem('tq_install_later') || 0);
+  $('#installBar').classList.toggle('hidden', isStandalone() || Date.now() - later < 30 * 86400e3);
+  const s = getSession();
+  $('#resumeCard').classList.toggle('hidden', !s);
+  if (s) $('#resumePin').textContent = s.pin;
+}
+
+function renderLobby(){
+  const r = S.room, ros = roster(), host = isHost(), st = r.settings;
+  $('#lobbyPin').textContent = S.pin;
+  const nameIn = $('#nameIn');
+  if (document.activeElement !== nameIn && nameIn.value !== (S.me.name || '')) nameIn.value = S.me.name || '';
+
+  const cw = $('#colors');
+  if (!cw.children.length) cw.innerHTML = CFG.COLORS.map(c => `<button class="sw" data-c="${c}" style="background:${c}" aria-label="Couleur"></button>`).join('');
+  for (const b of cw.children){
+    const owner = colorOwner(b.dataset.c, ros);
+    b.classList.toggle('sel', S.me.color === b.dataset.c);
+    b.classList.toggle('taken', !!owner && owner.id !== MY_ID);
+  }
+
+  const pick = host && st.hunterMode === 'pick';
+  $('#pcount').textContent = ros.length + '/' + CFG.MAX;
+  $('#plist').innerHTML = ros.map(p => {
+    const ready = isReady(p, ros), me = p.id === MY_ID;
+    const gps = p.gps === 'ok' ? '<span class="bdg ok">GPS ✓</span>' : p.gps === 'weak' ? '<span class="bdg warn">GPS ~</span>' : '<span class="bdg ko">GPS ✕</span>';
+    const far = !me && p.pos && gpsFresh() ? `<span class="bdg">${fmtDist(dist(S.gps.pos, p.pos))}</span>` : '';
+    const off = !online(p) ? '<span class="bdg warn">hors ligne</span>' : '';
+    const hunt = st.hunterMode === 'pick' && st.hunterPick === p.id ? '<span class="bdg hunt">Chasseur</span>' : '';
+    const conflict = p.color && !ready && p.name ? ' <em>· couleur prise</em>' : '';
+    const name = p.name && p.name.trim() ? esc(p.name) + (me ? ' <em>(toi)</em>' : '') + conflict : `<em>${me ? 'toi · ' : ''}choisit son pseudo…</em>`;
+    return `<li class="${pick ? 'pickable' : ''}" data-id="${p.id}">
+      <span class="dot ${ready ? '' : 'empty'}" style="${ready ? 'background:' + p.color : ''}"></span>
+      <span class="pname">${p.id === r.host ? '👑 ' : ''}${name}</span>
+      <span class="badges">${hunt}${off}${far}${gps}</span></li>`;
+  }).join('');
+  $('#pickHint').classList.toggle('hidden', !pick);
+
+  const speed = shrinkSpeed(st);
+  const settingsTxt = `${st.duration} min · zone ${fmtArea(st.area)} · position au chasseur toutes les ${fmtSec(st.ping)} · avance ${st.head ? fmtSec(st.head) : 'aucune'} · chasseur ${st.hunterMode === 'pick' ? 'désigné' : 'aléatoire'}`;
+  $('#hostPanel').classList.toggle('hidden', !host);
+  $('#guestPanel').classList.toggle('hidden', host);
+  if (host){
+    const dIn = $('#durIn'), aIn = $('#areaIn');
+    if (document.activeElement !== dIn) dIn.value = st.duration;
+    if (document.activeElement !== aIn) aIn.value = CFG.AREAS.indexOf(st.area);
+    $('#durOut').textContent = (document.activeElement === dIn ? dIn.value : st.duration) + ' min';
+    $('#areaOut').textContent = fmtArea(document.activeElement === aIn ? CFG.AREAS[+aIn.value] : st.area);
+    const zi = $('#zoneInfo');
+    zi.innerHTML = `Cercle de ${fmtDist(zoneR0(st.area) * 2)} de diamètre au départ, 100 m² (${Math.round(R_END * 2)} m) à 1 min de la fin.<br>` +
+      `Le bord avance de <b>~${Math.round(speed)} m/min</b>` + (speed > 90 ? ' : il faudra courir. Réduis la zone ou allonge la partie.' : speed > 60 ? ' : marche rapide.' : ' : rythme de marche.');
+    zi.classList.toggle('fast', speed > 90);
+    for (const b of $('#pingSeg').children) b.classList.toggle('on', +b.dataset.v === st.ping);
+    for (const b of $('#headSeg').children) b.classList.toggle('on', +b.dataset.v === st.head);
+    for (const b of $('#huntSeg').children) b.classList.toggle('on', b.dataset.v === st.hunterMode);
+    const notReady = ros.filter(p => !isReady(p, ros)).length;
+    $('#btnStart').disabled = !(ros.length >= CFG.MIN && !notReady);
+    $('#startHint').textContent = ros.length < CFG.MIN ? 'En attente d\'au moins un autre joueur… Partage le code !'
+      : notReady ? `${notReady} joueur${notReady > 1 ? 's' : ''} sans pseudo ou sans couleur.` : `${ros.length} joueurs prêts. La zone sera centrée sur le groupe.`;
+  } else {
+    const meReady = isReady(ros.find(p => p.id === MY_ID), ros);
+    $('#guestPanel').innerHTML = (meReady ? '<b>Tu es prêt·e.</b><br>' : 'Choisis ton pseudo et ta couleur.<br>') +
+      `<span class="pulse-dots">Le créateur lancera la partie</span><br><small>${esc(settingsTxt)}</small>`;
+  }
+}
+
+function renderReveal(){
+  const r = S.room, hunter = isHunter(), st = r.settings;
+  const el = $('#reveal');
+  el.classList.toggle('hunter', hunter); el.classList.toggle('evader', !hunter);
+  $('#rName').textContent = hunter ? 'LE CHASSEUR' : 'ÉVADÉ·E';
+  $('#rName').style.color = hunter ? HUNTER_COLOR : 'var(--green)';
+  const n = evaders().length;
+  $('#rDesc').innerHTML = hunter
+    ? `Attrape les ${n} évadé${n > 1 ? 's' : ''} avant la fin. Tu reçois leur position toutes les <b>${fmtSec(st.ping)}</b>.${st.head ? ` Tu restes aveugle pendant <b>${fmtSec(st.head)}</b>.` : ''} Ne sors pas de la zone !`
+    : `Échappe à <b>${esc(pInfo(r.hunter).name)}</b> pendant ${st.duration} min. Tu le vois en direct, lui te voit toutes les ${fmtSec(st.ping)}.${st.head ? ` <b>${fmtSec(st.head)}</b> d'avance : file !` : ''} Ne sors pas de la zone !`;
+  $('#rCd').textContent = Math.max(1, Math.ceil((r.startAt - now()) / 1000));
+}
+
+function renderGame(){
+  const r = S.room, t = now(), hunter = isHunter(), left = r.endAt - t, blind = blindLeft(), R = zoneR(t);
+  const timer = $('#timer');
+  timer.textContent = fmtClock(left);
+  timer.classList.toggle('low', left < 60000);
+  if (!r.zone) return;
+  const toEdge = S.gps.pos ? R - dist(S.gps.pos, r.zone) : null;
+  $('#diam').textContent = 'Zone Ø ' + fmtDist(R * 2) + (toEdge != null && toEdge > 0 ? ' · bord à ' + fmtDist(toEdge) : '');
+  const out = isOut(MY_ID);
+  const tag = $('#roleTag');
+  tag.textContent = hunter ? 'Chasseur' : (out ? 'Éliminé·e' : 'Évadé·e');
+  tag.className = 'roletag ' + (hunter ? 'hunter' : 'evader');
+
+  const np = nextPingIn(), pl = $('#pingLine');
+  pl.textContent = hunter ? `Nouvelles positions dans ${fmtClock(np)}` : (out ? '' : `Ta position part au chasseur dans ${fmtClock(np)}`);
+  pl.classList.toggle('soon', np < 10000);
+
+  $('#chips').innerHTML = players().map(p => {
+    const o = isOut(p.id), off = !online(S.prof[p.id]);
+    const col = p.id === r.hunter ? HUNTER_COLOR : p.color;
+    return `<span class="chip ${o ? 'out' : ''} ${p.id === r.hunter ? 'hunt' : ''} ${off && !o ? 'off' : ''}"><span class="d" style="background:${col}"></span>${esc(p.name)}</span>`;
+  }).join('');
+
+  $('#blindOv').classList.toggle('hidden', !(hunter && blind > 0));
+  if (hunter && blind > 0) $('#blindCd').textContent = fmtClock(blind);
+  $('#headBanner').classList.toggle('hidden', !(!hunter && blind > 0 && !S.outSince));
+  if (!hunter && blind > 0) $('#headBanner').textContent = `Le chasseur est aveugle encore ${fmtClock(blind)} — file !`;
+  $('#caughtBar').classList.toggle('hidden', !(!hunter && out));
+  if (out) $('#caughtBar').textContent = out === 'zone' ? 'Sorti·e de la zone : tu es éliminé·e. Tu restes en spectateur.' : 'Tu as été attrapé·e. Tu restes en spectateur.';
+
+  // alerte hors zone
+  const ob = $('#outBar');
+  ob.classList.toggle('hidden', !S.outSince);
+  if (S.outSince && S.gps.pos){
+    $('#outCd').textContent = fmtClock(CFG.GRACE_OUT - (Date.now() - S.outSince));
+    $('#outTxt').textContent = `Le centre est ${cardinal(bearing(S.gps.pos, r.zone))}, à ${fmtDist(dist(S.gps.pos, r.zone))}`;
+  }
+
+  renderCompass();
+  drawMap();
+  if (S.sheetId && (isOut(S.sheetId) || !snapOf(S.sheetId))) closeSheet();
+}
+
+function compassTargets(){
+  const r = S.room, t = now();
+  if (isHunter()){
+    if (blindLeft() > 0) return [];
+    return evaders().filter(p => !isOut(p.id) && snapOf(p.id))
+      .map(p => ({id: p.id, name: p.name, c: snapOf(p.id), color: p.color, sub: 'relevé il y a ' + fmtClock(t - snapOf(p.id).ts)}));
+  }
+  const l = liveOf(r.hunter);
+  return l ? [{id: r.hunter, name: 'Chasseur · ' + pInfo(r.hunter).name, c: l, color: HUNTER_COLOR, sub: 'en direct'}] : [];
+}
+function renderCompass(){
+  const me = S.gps.pos, hunter = isHunter(), tg = compassTargets(), el = $('#compass');
+  let target = null;
+  if (me && tg.length){
+    tg.forEach(x => x.d = dist(me, x.c));
+    tg.sort((a, b) => a.d - b.d);
+    target = tg.find(x => x.id === S.compassPick) || tg[0];
+  }
+  const head = S.gps.heading;
+  $('#dialN').style.display = head == null ? '' : 'none';
+  let danger = false;
+  if (!me){
+    $('#cT').textContent = 'Position inconnue'; $('#cD').textContent = '—'; $('#cS').textContent = gpsText() ? gpsText().short : '';
+  } else if (!target){
+    $('#cT').textContent = hunter ? (blindLeft() > 0 ? 'En attente…' : 'Aucune position reçue') : 'Chasseur introuvable';
+    $('#cD').textContent = '—';
+    $('#cS').textContent = hunter ? 'Les positions arrivent au prochain relevé' : 'Sa position apparaîtra dès qu\'il aura du GPS';
+  } else {
+    $('#arrow').style.transform = `rotate(${(bearing(me, target.c) - (head || 0) + 360) % 360}deg)`;
+    $('#arrow').querySelector('path').setAttribute('fill', target.color);
+    $('#cT').textContent = target.name + (hunter && tg.length > 1 ? '  ⇄' : '');
+    danger = !hunter && !isOut(MY_ID) && target.d <= CFG.DANGER;
+    $('#cD').textContent = fmtDist(target.d);
+    $('#cS').textContent = danger ? 'Il est tout proche !' : target.sub;
+    if (head == null) $('#cS').textContent += ' · flèche : nord en haut';
+  }
+  el.classList.toggle('danger', danger);
+  if (danger && !S.inDanger){ vibrate([120, 60, 120, 60, 300]); toast('Le chasseur est tout proche !'); }
+  S.inDanger = danger;
+}
+
+function renderEnd(){
+  const r = S.room, res = result() || r.result;
+  if (!res) return;
+  const hunter = isHunter(), hName = pInfo(r.hunter).name;
+  const win = (res.winner === 'hunter') === hunter;
+  const v = $('#verdict');
+  v.textContent = win ? 'VICTOIRE' : 'DÉFAITE'; v.className = 'verdict ' + (win ? 'win' : 'lose');
+  const survivors = evaders().filter(p => !isOut(p.id)).map(p => esc(p.name));
+  const list = a => a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + ' et ' + a[a.length - 1];
+  const dur = fmtClock(res.at - r.startAt), myOut = isOut(MY_ID);
+  let sub;
+  if (res.reason === 'hunter-left') sub = hunter ? 'Tu as abandonné la traque.' : `${esc(hName)} a abandonné : les évadés gagnent !`;
+  else if (res.reason === 'hunter-zone') sub = hunter ? 'Tu es sorti·e de la zone : les évadés gagnent.' : `${esc(hName)} est sorti·e de la zone : les évadés gagnent !`;
+  else if (res.winner === 'hunter') sub = hunter ? `Plus aucun évadé en jeu après <b>${dur}</b>.` : `${esc(hName)} a gagné en <b>${dur}</b>.`;
+  else if (hunter) sub = `${list(survivors)} ${survivors.length > 1 ? 't\'ont échappé' : 't\'a échappé'} jusqu'au bout.`;
+  else if (myOut) sub = `Tu es éliminé·e, mais ${list(survivors)} ${survivors.length > 1 ? 'ont' : 'a'} tenu jusqu'au bout : ton équipe gagne !`;
+  else sub = `Tu as tenu les <b>${r.settings.duration} minutes</b>. Bravo !`;
+  $('#vsub').innerHTML = sub;
+
+  const ev = [{t: 0, txt: `Départ · <b>${esc(hName)}</b> chasse`}];
+  for (const p of players()){
+    const o = isOut(p.id); if (!o) continue;
+    const at = o === 'left' ? (S.prof[p.id].ts || r.startAt) : outAt(p.id);
+    ev.push({t: at - r.startAt, txt: `<b>${esc(p.name)}</b> ${o === 'zone' ? 'sorti·e de la zone' : o === 'left' ? 'abandonne' : 'attrapé·e'}`});
+  }
+  ev.push({t: res.at - r.startAt, txt: res.winner === 'hunter' ? 'Victoire du chasseur' : 'Victoire des évadés'});
+  ev.sort((a, b) => a.t - b.t);
+  $('#timeline').innerHTML = ev.map(e => `<li><span class="tm">${fmtClock(Math.max(0, e.t))}</span><span>${e.txt}</span></li>`).join('');
+
+  const myAt = outAt(MY_ID);
+  const caught = evaders().filter(p => isOut(p.id) === 'caught').length;
+  $('#mystats').innerHTML =
+    `<div class="stat"><b>${fmtDist(S.walked)}</b><span>parcourus</span></div>` +
+    (hunter ? `<div class="stat"><b>${caught}/${evaders().length}</b><span>captures</span></div>`
+            : `<div class="stat"><b>${fmtClock((myAt ?? res.at) - r.startAt)}</b><span>${myAt ? 'avant élimination' : 'de survie'}</span></div>`);
+
+  $('#btnReplay').classList.toggle('hidden', !isHost());
+  $('#replayWait').classList.toggle('hidden', isHost());
+}
+
+/* ---------- bandeaux GPS / réseau ---------- */
+function gpsText(){ const t = gpsText0(); if (t) t.st = S.gps.status; return t; }
+function gpsText0(){
+  const g = S.gps, ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  const stale = g.pos && !TEST && Date.now() - g.lastFix > CFG.STALE_GPS;
+  if (g.status === 'denied') return {lvl: 'err', short: 'localisation refusée', txt: 'Localisation refusée. ' + (ios
+      ? 'iPhone : Réglages › Confidentialité › Service de localisation › Safari › « Lorsque l\'app est active » + « Position exacte », puis recharge.'
+      : 'Touche le cadenas à gauche de l\'adresse › Autorisations › Position : Autoriser, puis recharge.'), act: 'Recharger'};
+  if (g.status === 'insecure') return {lvl: 'err', short: 'https requis', txt: 'La localisation exige une adresse en https (c\'est le cas sur GitHub Pages).'};
+  if (g.status === 'unsupported') return {lvl: 'err', short: 'non disponible', txt: 'Ce navigateur ne donne pas accès à la position.'};
+  if (g.status === 'unavailable') return {lvl: 'err', short: 'GPS coupé', txt: 'Position indisponible : active la localisation (GPS) du téléphone.', act: 'Réessayer'};
+  if (g.status === 'timeout') return {lvl: 'warn', short: 'signal faible', txt: 'Le GPS ne répond pas encore : mets-toi à découvert, loin des murs.', act: 'Réessayer'};
+  if (stale) return {lvl: 'warn', short: 'signal perdu', txt: `Signal GPS perdu depuis ${Math.round((Date.now() - g.lastFix) / 1000)} s. Garde l'écran allumé et la page ouverte.`};
+  if (g.status === 'pending') return {lvl: 'info', short: 'recherche…', txt: 'Recherche de ta position…'};
+  if (g.status === 'idle') return {lvl: 'info', short: 'non activée', txt: 'La position n\'est pas encore activée.', act: 'Activer'};
+  if (g.status === 'weak') return {lvl: 'warn', short: `±${Math.round(g.acc)} m`, txt: `Position imprécise (±${Math.round(g.acc)} m). Active « Position exacte » / la haute précision.`};
+  return null;
+}
+function renderBanners(){
+  const out = [], g = gpsText();
+  const playing = S.joined && ['playing', 'countdown'].includes(phase());
+  if (g && (S.joined ? !(playing && g.st === 'weak') : g.st !== 'idle')) out.push(g);
+  if (S.joined && S.bus && S.bus.state !== 'on') out.push({lvl: 'err', txt: 'Connexion au serveur perdue — reconnexion en cours…'});
+  const html = out.map(b => `<div class="banner ${b.lvl}">${b.txt}${b.act ? ` <button data-act="${b.act}">${b.act}</button>` : ''}</div>`).join('');
+  const el = $('#banners');
+  if (el.dataset.h !== html){ el.innerHTML = html; el.dataset.h = html; }
+}
+$('#banners').addEventListener('click', e => {
+  const a = e.target.dataset && e.target.dataset.act; if (!a) return;
+  if (a === 'Recharger') location.reload();
+  else { if (S.gps.watch != null && S.gps.watch !== 'fake') navigator.geolocation.clearWatch(S.gps.watch); S.gps.watch = null; S.gps.status = 'idle'; startGPS(); }
+});
+
+/* ---------- toasts & modales ---------- */
+function toast(msg, act, fn, ms = 3200){
+  const t = document.createElement('div'); t.className = 'toast';
+  t.innerHTML = `<span>${esc(msg)}</span>` + (act ? `<button>${esc(act)}</button>` : '');
+  if (act) t.querySelector('button').onclick = () => { fn(); t.remove(); };
+  $('#toasts').appendChild(t);
+  setTimeout(() => t.remove(), ms);
+}
+function modal(html){
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<div class="box">${html}</div>`;
+  document.body.appendChild(m); return m;
+}
+function alertBox(title, html){
+  return new Promise(res => {
+    const m = modal(`<h2>${title}</h2><p>${html}</p><div class="acts"><button class="btn primary">OK</button></div>`);
+    m.querySelector('button').onclick = () => { m.remove(); res(); };
+  });
+}
+function confirmBox(title, html, okTxt = 'OK'){
+  return new Promise(res => {
+    const m = modal(`<h2>${title}</h2><p>${html}</p><div class="acts"><button class="btn ghost" data-v="0">Annuler</button><button class="btn primary" data-v="1">${okTxt}</button></div>`);
+    m.querySelectorAll('button').forEach(b => b.onclick = () => { m.remove(); res(b.dataset.v === '1'); });
+  });
+}
+let busyEl = null;
+function busy(msg){ unbusy(); busyEl = modal(`<div style="text-align:center"><div class="spinner"></div><p>${esc(msg)}</p></div>`); }
+function unbusy(){ if (busyEl){ busyEl.remove(); busyEl = null; } }
+function netHelp(){ return 'Le serveur de jeu ne répond pas. Vérifie ta connexion internet (4G ou Wi-Fi) puis réessaie. Si le problème dure, le serveur public est peut-être en panne : réessaie dans quelques minutes.'; }
+function rules(){
+  const m = modal(`<h2>Comment on joue</h2>
+  <ul>
+    <li>Le créateur lance une partie et partage le <b>code à 4 chiffres</b> (2 à 6 joueurs).</li>
+    <li>Chacun choisit un pseudo et une couleur. Le créateur règle la durée, la taille de la zone, le rythme des positions, et désigne le chasseur — ou laisse le hasard choisir.</li>
+    <li>Une <b>zone</b> se dessine autour du groupe (jusqu'à 10 km²) et se <b>resserre</b> jusqu'à 100 m² à une minute de la fin.</li>
+    <li><b>Sortir de la zone plus de 10 secondes = éliminé·e</b>, chasseur compris.</li>
+    <li>Les <b>évadés</b> voient le chasseur et leurs alliés <b>en direct</b>.</li>
+    <li>Le <b>chasseur</b> ne reçoit la position des évadés que toutes les 2 minutes (réglable) : entre deux relevés, il traque des positions figées.</li>
+    <li>Quand le chasseur touche quelqu'un pour de vrai, il touche son point sur la carte et valide <b>Attraper</b>.</li>
+    <li>Plus aucun évadé en jeu : le chasseur gagne. Un seul évadé tient jusqu'à la fin : les évadés gagnent.</li>
+  </ul>
+  <p><b>Conseils :</b> garde l'écran allumé et la page ouverte (le GPS s'arrête sinon), joue en extérieur, et pense à la batterie.</p>
+  <div class="acts"><button class="btn primary">Compris</button></div>`);
+  m.querySelector('button').onclick = () => m.remove();
+}
+
+/* =====================================================================
+   INTERACTIONS
+   ===================================================================== */
+$('#btnCreate').onclick = createGame;
+$('#btnJoin').onclick = () => joinGame($('#pinIn').value);
+$('#pinIn').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); if (e.target.value.length === 4) e.target.blur(); });
+$('#pinIn').addEventListener('keydown', e => { if (e.key === 'Enter') joinGame(e.target.value); });
+$('#btnResume').onclick = () => { const s = getSession(); if (s) joinGame(s.pin); };
+$('#btnForget').onclick = () => { clearSession(); render(); };
+$('#btnRules').onclick = rules;
+
+let nameT = null;
+$('#nameIn').addEventListener('input', e => {
+  S.me.name = e.target.value.replace(/\s+/g, ' ').slice(0, 14);
+  store.setItem('tq_name', S.me.name.trim());
+  clearTimeout(nameT); nameT = setTimeout(() => { pubMe(); renderLobby(); }, 350);
+});
+$('#nameIn').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+$('#colors').addEventListener('click', e => {
+  const c = e.target.dataset && e.target.dataset.c; if (!c) return;
+  pubMe({color: c}); renderLobby();
+});
+$('#plist').addEventListener('click', e => {
+  const li = e.target.closest('li'); if (!li || !isHost() || S.room.settings.hunterMode !== 'pick') return;
+  pubRoom({settings: {...S.room.settings, hunterPick: li.dataset.id}});
+});
+$('#durIn').addEventListener('input', e => { $('#durOut').textContent = e.target.value + ' min'; });
+$('#durIn').addEventListener('change', e => pubRoom({settings: {...S.room.settings, duration: +e.target.value}}));
+$('#areaIn').addEventListener('input', e => { $('#areaOut').textContent = fmtArea(CFG.AREAS[+e.target.value]); });
+$('#areaIn').addEventListener('change', e => pubRoom({settings: {...S.room.settings, area: CFG.AREAS[+e.target.value]}}));
+$('#pingSeg').addEventListener('click', e => { const v = e.target.dataset.v; if (v != null) pubRoom({settings: {...S.room.settings, ping: +v}}); });
+$('#headSeg').addEventListener('click', e => { const v = e.target.dataset.v; if (v != null) pubRoom({settings: {...S.room.settings, head: +v}}); });
+$('#huntSeg').addEventListener('click', e => { const v = e.target.dataset.v; if (v) pubRoom({settings: {...S.room.settings, hunterMode: v}}); });
+$('#btnStart').onclick = startGame;
+$('#btnShare').onclick = () => {
+  const url = siteUrl() + '?pin=' + S.pin + (TEST ? '&test' : '');
+  showQR({title: 'Rejoindre la partie ' + S.pin, url, text: `Rejoins ma partie de Traque ! Code : ${S.pin}`,
+    sub: 'Scanne avec l\'appareil photo : le code est rempli tout seul.', file: 'traque-partie-' + S.pin + '.png'});
+};
+$('#btnQuitLobby').onclick = leaveGame;
+$('#btnQuitEnd').onclick = leaveGame;
+$('#btnReplay').onclick = replay;
+
+$('#btnLayer').onclick = () => { if (!M.map) return; setMapMode(MODES[(MODES.indexOf(M.mode) + 1) % MODES.length]); };
+$('#btnCenter').onclick = recenter;
+$('#btnMenu').onclick = () => {
+  const m = modal(`<h2>Menu</h2>
+    <div class="acts" style="flex-direction:column">
+      <button class="btn" data-a="rules">Règles</button>
+      <button class="btn" data-a="zone">Voir toute la zone</button>
+      <button class="btn" data-a="compass">Activer la boussole</button>
+      <button class="btn ghost" data-a="quit" style="color:var(--red2)">Quitter la partie</button>
+      <button class="btn ghost" data-a="close">Fermer</button>
+    </div>`);
+  m.onclick = e => {
+    const a = e.target.dataset.a; if (!a) return;
+    m.remove();
+    if (a === 'rules') rules();
+    if (a === 'zone' && M.map) fitZone();
+    if (a === 'compass'){ compassStarted = false; startCompass().then(() => setTimeout(() => toast(S.gps.heading == null ? 'Boussole non disponible sur cet appareil' : 'Boussole activée'), 800)); }
+    if (a === 'quit') leaveGame();
+  };
+};
+$('#compass').onclick = () => {
+  if (!isHunter()) return;
+  const tg = compassTargets(); if (tg.length < 2) return;
+  const me = S.gps.pos; if (me) tg.forEach(x => x.d = dist(me, x.c)); tg.sort((a, b) => a.d - b.d);
+  const ids = tg.map(x => x.id);
+  const curId = ids.includes(S.compassPick) ? S.compassPick : ids[0];
+  S.compassPick = ids[(ids.indexOf(curId) + 1) % ids.length];
+  renderCompass();
+};
+$('#btnCatch').onclick = () => {
+  const b = $('#btnCatch'), id = S.sheetId; if (!id) return;
+  if (!b.dataset.armed){
+    b.dataset.armed = '1'; b.classList.add('armed'); b.textContent = `Confirmer : ${pInfo(id).name} attrapé·e`;
+    armTimer = setTimeout(disarm, 4000);
+  } else doCatch(id);
+};
+$('#btnSheetClose').onclick = closeSheet;
+
+/* =====================================================================
+   INSTALLATION (écran d'accueil) · QR CODES · PARAMÈTRES
+   ===================================================================== */
+const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let installPrompt = null;
+function isStandalone(){ return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; }
+function siteUrl(){ return location.origin + location.pathname.replace(/index\.html$/, ''); }
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; render(); });
+addEventListener('appinstalled', () => { installPrompt = null; toast('Traque est sur ton écran d\'accueil'); render(); });
+
+async function install(){
+  if (isStandalone()) return toast('Traque est déjà installée');
+  if (installPrompt){
+    installPrompt.prompt();
+    try { await installPrompt.userChoice; } catch(e){}
+    installPrompt = null; render(); return;
+  }
+  const share = '<svg class="ios-share" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4c9aff" stroke-width="2.2" stroke-linecap="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v14"/></svg>';
+  const html = IS_IOS
+    ? `<ol class="steps"><li>Ouvre ce site dans <b>Safari</b>.</li><li>Touche ${share} <b>Partager</b> en bas de l'écran.</li><li>Choisis <b>« Sur l'écran d'accueil »</b>, puis <b>Ajouter</b>.</li></ol><p style="font-size:13px;color:var(--mute)">Apple ne permet pas aux sites d'afficher un bouton d'installation direct.</p>`
+    : `<ol class="steps"><li>Ouvre le menu <b>⋮</b> du navigateur (en haut à droite dans Chrome).</li><li>Choisis <b>« Ajouter à l'écran d'accueil »</b> ou <b>« Installer l'application »</b>.</li><li>Confirme avec <b>Installer</b>.</li></ol><p style="font-size:13px;color:var(--mute)">Si le bouton direct n'est pas proposé, recharge la page une fois.</p>`;
+  alertBox('Ajouter à l\'écran d\'accueil', html);
+}
+
+function qrCanvas(text, px = 10){
+  const m = QR.make(text), n = m.length, q = 4, c = document.createElement('canvas');
+  c.width = c.height = (n + q * 2) * px;
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#0c0f14';
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (m[y][x]) g.fillRect((x + q) * px, (y + q) * px, px, px);
+  return c;
+}
+function showQR({title, url, text, sub, file}){
+  const m = modal(`<h2>${esc(title)}</h2>${sub ? `<p style="margin-top:0">${esc(sub)}</p>` : ''}<div class="qrwrap"></div><div class="qrurl">${esc(url.replace(/^https?:\/\//, ''))}</div>
+    <div class="acts" style="flex-direction:column">
+      <button class="btn green" data-a="share">${navigator.share ? 'Partager le lien' : 'Copier le lien'}</button>
+      <button class="btn" data-a="dl">Télécharger l'image</button>
+      <button class="btn ghost" data-a="close">Fermer</button>
+    </div>`);
+  const canvas = qrCanvas(url);
+  m.querySelector('.qrwrap').appendChild(canvas);
+  m.onclick = async e => {
+    const a = e.target.dataset && e.target.dataset.a;
+    if (a === 'close' || e.target === m) m.remove();
+    if (a === 'dl'){ const l = document.createElement('a'); l.download = file; l.href = canvas.toDataURL('image/png'); l.click(); }
+    if (a === 'share'){
+      try { if (navigator.share){ await navigator.share({title: 'Traque', text: text || 'Traque', url}); return; } } catch(err){ if (err.name === 'AbortError') return; }
+      try { await navigator.clipboard.writeText(url); toast('Lien copié'); } catch(err){ toast(url); }
+    }
+  };
+}
+
+function renderSettings(){
+  const st = isStandalone();
+  $('#installState').textContent = st ? 'Installée sur cet appareil ✓' : (installPrompt ? 'Prête à être installée' : 'Pas encore installée');
+  $('#btnInstall').textContent = st ? 'Déjà sur l\'écran d\'accueil' : 'Ajouter à l\'écran d\'accueil';
+  $('#btnInstall').disabled = st;
+  const d = $('#defName');
+  if (document.activeElement !== d) d.value = store.getItem('tq_name') || '';
+}
+$('#btnSettings').onclick = () => { S.view = 'settings'; render(); scrollTo(0, 0); };
+$('#btnBack').onclick = () => { S.view = 'home'; render(); };
+$('#btnInstall').onclick = install;
+$('#btnInstallBar').onclick = install;
+$('#btnInstallLater').onclick = () => { localStorage.setItem('tq_install_later', Date.now()); render(); };
+$('#btnQrSite').onclick = () => showQR({title: 'QR code de Traque', url: siteUrl(), text: 'Joue à Traque, la poursuite grandeur nature !',
+  sub: 'À faire scanner pour ouvrir le site et l\'installer.', file: 'qr-traque.png'});
+$('#btnRules2').onclick = rules;
+$('#defName').addEventListener('input', e => store.setItem('tq_name', e.target.value.replace(/\s+/g, ' ').trim().slice(0, 14)));
+$('#btnTestGps').onclick = () => {
+  ensureSensors();
+  const t0 = Date.now();
+  const tick = setInterval(() => {
+    const g = S.gps;
+    if (g.pos && gpsFresh()){ clearInterval(tick); alertBox('Position trouvée', `Précision : <b>±${Math.round(g.acc)} m</b>${g.acc > 30 ? '<br>Un peu imprécis : sors à découvert et active la « position exacte ».' : '<br>Parfait pour jouer.'}`); }
+    else if (['denied', 'unavailable', 'insecure', 'unsupported'].includes(g.status) || Date.now() - t0 > 20000){ clearInterval(tick); const t = gpsText(); alertBox('Position indisponible', t ? t.txt : 'Aucune réponse du GPS.'); }
+  }, 500);
+};
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+/* =====================================================================
+   BOUCLE (1 s)
+   ===================================================================== */
+setInterval(() => {
+  if (!S.joined || !S.room || !S.bus){ renderBanners(); return; }
+  if (TEST && S.gps.pos) S.gps.lastFix = Date.now();
+  const ph = phase();
+  if (ph === 'countdown' || ph === 'playing'){ pubLive(); }
+  if (ph === 'playing'){ pubSnap(); checkZone(); }
+  if (Date.now() - S.lastHb > CFG.HB) pubMe();
+  if (isHost() && ph === 'ended' && S.room.status === 'playing') pubRoom({status: 'ended', result: result()});
+  render();
+}, 1000);
+
+(function boot(){
+  if (TEST){ const f = document.createElement('div'); f.className = 'testflag'; f.textContent = 'MODE TEST · touche la carte pour bouger'; document.body.appendChild(f); }
+  const pin = Q.get('pin');
+  if (pin && /^\d{4}$/.test(pin)) $('#pinIn').value = pin;
+  if (navigator.permissions && navigator.permissions.query)
+    navigator.permissions.query({name: 'geolocation'}).then(p => { if (p.state === 'granted') startGPS(); else if (p.state === 'denied'){ S.gps.status = 'denied'; render(); } }).catch(() => {});
+  render();
+})();
+</script>
+</body>
+</html>
